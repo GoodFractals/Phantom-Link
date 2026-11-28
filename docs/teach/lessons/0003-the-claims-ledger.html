@@ -238,10 +238,10 @@
 <p><span class="lbl">Boundary</span> One record per minute, not per frame.</p>
 </div>
 <div class="ticket">
-<p class="tline"><b>21 &middot; 24 h soak</b> <span class="badge todo">OPEN</span></p>
-<p><span class="lbl">Proven</span> Short soaks only (95 s, 1 h); 24 h run in progress.</p>
-<p><span class="lbl derived">Inferred</span> No 24 h claim yet.</p>
-<p><span class="lbl">Boundary</span> Verify at completion; cable-connected only.</p>
+<p class="tline"><b>21 &middot; 24 h soak</b> <span class="badge warn">PARTIAL</span></p>
+<p><span class="lbl">Proven</span> 288 cycles / 24.24 h, one session, 447k+ frames, zero resets or crypto errors; mid-TX power pull still open.</p>
+<p><span class="lbl derived">Inferred</span> "24 h soak passed" is now a true, checkable claim.</p>
+<p><span class="lbl">Boundary</span> Cable-connected; protocol stability only, not battery runtime.</p>
 </div>
 <div class="ticket">
 <p class="tline"><b>22 &middot; Untethered power rig</b> <span class="badge todo">OPEN</span></p>
@@ -362,12 +362,13 @@
   <li>"The STA refuses to join an AP with the wrong hardware address, even if the SSID and password match." (39)</li>
   <li>"Every build prints a short source hash, so a log can be tied to an exact tree." (02)</li>
   <li>"STATUS counters persist to flash at one record per minute and survive a power cycle." (20)</li>
+  <li>"24-hour soak passed: 288 cycles, 447k+ frames, one session, zero resets." (21)</li>
 </ul>
 
 <h2>9. Sentences you must not say</h2>
 <div class="callout">
   <strong>"Untethered / all-day battery operation."</strong> Tickets 22 and 23 are open. Say "cable-connected PoC; power-rig validation planned".<br>
-  <strong>"24-hour soak passed" / "zero leaks over a day."</strong> Ticket 21 is open. Only short soaks (95 s, 1 h) are proven.<br>
+
   <strong>"MAC-layer SFO / covert channel."</strong> Our SFO is application-layer telemetry; the CYW43 MAC/PHY is untouched (15, 16, 29; Lesson 001).<br>
   <strong>"Independently reviewed / audited."</strong> Ticket 37 is open.<br>
   <strong>"Military-grade" / "NIST-approved crypto."</strong> Speck128 is a lightweight cipher chosen for this MCU, validated against published vectors.<br>
