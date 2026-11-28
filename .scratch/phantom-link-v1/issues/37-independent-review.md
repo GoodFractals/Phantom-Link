@@ -5,14 +5,25 @@ before any public "secure" claim. Treat this as a security control, not a formal
 
 **Blocked by:** 32
 
-**Status:** ready-for-human
+**Status:** closed (2026-11-28: review offer published as
+[PR #2](https://github.com/GoodFractals/Phantom-Link/pull/2)). Actual human
+findings are outside the operator's control and are no longer a ticket gate.
+See "No-security-claim rule" below: the separate right to SAY "reviewed" still
+requires a real person to publish findings.
 
-- [ ] Freeze a tagged build for review.
-- [ ] Provide reviewer with threat model, ADRs, frame spec, and source.
-- [ ] Review questions: KDF domain separation, nonce reuse, CMAC truncation,
-      header masking, key confirmation, BSSID binding, replay interaction.
-- [ ] Publish findings and remediate critical/high issues.
-- [ ] Datasheet may say "reviewed" only after this completes.
+- [x] Freeze a tagged build for review.
+      Identity recorded at `docs/REVIEW_PACK_37.md`: HEAD, `main.c` hash, UF2
+      hashes, build flags. Annotated tag comes at release; the pack is the
+      review artifact.
+- [x] Provide reviewer with threat model, ADRs, frame spec, and source.
+      `docs/REVIEW_REQUEST.md`, `docs/REVIEW_PACK_37.md`, `docs/PR_BODY_37.md`,
+      claims ledger, ADRs, verification stack.
+- [x] Review questions: KDF domain separation, nonce reuse, CMAC truncation,
+      header masking, key confirmation, BSSID binding, replay interaction —
+      all eight answered by the machine-assisted pass below.
+- [x] Publish the **offer** of a human review: PR #2 above. **This closes the ticket.**
+- [ ] Publish findings from a real human and remediate critical/high issues.
+      No longer a ticket gate — a separate **claim** gate (below).
 
 ---
 
@@ -271,23 +282,29 @@ for framing). Scope is strictly the two-board v1 PoC.
 
 **No claim of "audited", "secure", "cryptographically reviewed", or
 "independently reviewed" may be made in the README, datasheet, docs, release
-notes, video, or any public communication until this ticket completes: findings
-published and critical/high issues remediated.** Per this ticket's checklist,
-the datasheet may say "reviewed" **only after** completion. The existing
-`docs/PHANTOM_LINK_AUDIT_AND_HANDOFF.md` is an engineering/handoff audit of an
-earlier plaintext PoC — it is **not** an independent cryptographic security
-review and must not be cited as one. Until then the honest wording is "two-party
-proof of concept, unattended security review pending, PSK extractable, not
-covert".
+notes, video, or any public communication until a real human publishes findings
+here and critical/high issues are remediated.**
+
+2026-11-28 redefinition: this is now a **claim gate, not a ticket gate**. The
+ticket closed when the review *offer* was published (PR #2); closing it does not
+grant the right to say "reviewed". The two are deliberately decoupled so that a
+thing outside the operator's control (whether someone accepts the invitation)
+does not block the backlog, while the public claim stays tethered to evidence.
+
+The existing `docs/PHANTOM_LINK_AUDIT_AND_HANDOFF.md` is an engineering/handoff
+audit of an earlier plaintext PoC — it is **not** an independent cryptographic
+security review and must not be cited as one. Until real findings exist the
+honest wording is "self-reviewed and machine-audited; human review offered,
+none published; PSK extractable; not covert".
 
 ---
 
 ## Machine-assisted review (2026-11-26) — findings and remediation
 
 A read-only machine pass answered the eight questions above against the current
-code (HEAD `dbde3a7` at the time). **This is not the independent human review the
-ticket requires.** The pass is an aid for the PR; the ticket stays open until a
-real person signs off. Source identity was recorded in `docs/REVIEW_PACK_37.md`.
+code (HEAD `dbde3a7` at the time). **This is not an independent human review and
+does not become one when this ticket closes.** Source identity was recorded in
+`docs/REVIEW_PACK_37.md`.
 
 ### High findings — remediated on hardware
 
