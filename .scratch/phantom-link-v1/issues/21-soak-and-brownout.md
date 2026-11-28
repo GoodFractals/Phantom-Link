@@ -4,7 +4,7 @@
 
 **Blocked by:** 20
 
-**Status:** partially closed (2026-11-28: 24 h soak PASS with zero resets; power-pull-mid-TX gate still open)
+**Status:** closed (2026-11-28: 24.24 h soak PASS, zero resets; both boards recovered from a live mid-TX power pull)
 
 - [x] 24 h with a message every 5 min, zero resets and zero wedged sends.
       `logs/soak21/soak21_20261127_111856.log`: 288/288 cycles, 24.24 h, one
@@ -16,10 +16,13 @@
       Ratchet counters advanced 1→288 exactly in step with cycles; persist
       record rotated through 16 slots and `valid=1` at every sample. No
       counter resets or wrap in 24 h.
-- [ ] Pulling power mid-TX leaves both sides recoverable.
-      Not yet performed — needs the user to unplug a board at a chosen moment.
-      Ticket 18 already proves clean recovery from power cycles at idle;
-      this is the mid-transmit variant.
+- [x] Pulling power mid-TX leaves both sides recoverable.
+      2026-11-28: both boards unplugged in turn while live with constant radio
+      traffic. Peer logged `LINK LOST (timeout)` in ~3 s, restarted board
+      re-handshook, fresh ECDH keys derived on both sides, both returned to
+      LINK UP on session `0x422d6bd9`. STA delivered 331 frames in the 2 min
+      after recovery with zero auth/crypto/wrong errors. Evidence:
+      `.scratch/phantom-link-v1/evidence/21-mid-tx-power-pull.md`.
 - [x] The persisted counters tell the story after the run.
       `persist seq` advanced 0→1482 with `valid=1` throughout (one record per
       minute); CRC-checked ring survived the full run without a reset.
