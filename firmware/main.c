@@ -364,6 +364,15 @@ static void unmask_header_fields(uint8_t *buf) {
     }
 }
 
+/* Shared AP bring-up used at boot and by the interface-recovery path so both
+ * use the same pinned channel and power policy. */
+static void ap_enable_with_settings(void) {
+    cyw43_wifi_ap_set_channel(&cyw43_state, 11u);
+    cyw43_wifi_pm(&cyw43_state, CYW43_PERFORMANCE_PM);
+    cyw43_arch_enable_ap_mode(WIFI_SSID, WIFI_PASSWORD,
+                              CYW43_AUTH_WPA2_AES_PSK);
+}
+
 static void register_key_secrets(void) {
     zeroize_tracker_register(&zeroizer, psk_tx_key, sizeof psk_tx_key);
     zeroize_tracker_register(&zeroizer, psk_rx_key, sizeof psk_rx_key);
@@ -2084,8 +2093,7 @@ static void wifi_service(uint32_t now) {
             if ((int32_t)(now - ap_retry_ms) >= (int32_t)2000u) {
                 ap_retry_ms = now;
                 printf("AP interface down (st=%d); re-enabling\n", ap_st);
-                cyw43_arch_enable_ap_mode(WIFI_SSID, WIFI_PASSWORD,
-                                          CYW43_AUTH_WPA2_AES_PSK);
+                ap_enable_with_settings();
             }
             wifi_ready = false;
             return;
@@ -2244,8 +2252,7 @@ static bool wifi_init(void) {
 
     if (is_ap) {
         uint8_t own[6];
-        cyw43_arch_enable_ap_mode(WIFI_SSID, WIFI_PASSWORD,
-                                  CYW43_AUTH_WPA2_AES_PSK);
+        ap_enable_with_settings();  /* channel 11 + PERFORMANCE_PM */
         trace_checkpoint("T5");
         wifi_ready = true;
         printf("AP active: 192.168.4.1\n");
