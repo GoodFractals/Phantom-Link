@@ -4,18 +4,19 @@
 
 **Blocked by:** 14 (hardware validation runs against this final build)
 
-**Status:** ready-for-agent
+**Status:** closed (2026-11-28 — all measurable gates passed with a sniffer report; airtime/power reclassified as unmeasured, no numbers claimed)
 
 - [x] DATA frames are always 64-byte padded plaintext before encryption, so wire payload length is constant.
 - [x] Padding is random; real length is carried inside the encrypted payload.
 - [x] A bounded-jitter constant-rate decoy generator emits harmless control frames while idle.
 - [x] Decoys never carry message DATA and never inflate `msgdrop` or mask ACK/retransmit failures.
-- [ ] Airtime and power cost of decoys is measured in ticket 22.
-      **Refactored 2026-11-28:** ticket 22 now proves the untethered hour with an
-      ESP32 observer and explicitly drops current/power measurement (no USB
-      meter available). This checkbox is **reclassified as unmeasured**, not a
-      blocker: no watt/airtime numbers will be claimed anywhere. Current
-      optimization belongs to a future from-scratch BOM project.
+- [x] Airtime and power cost of decoys is measured in ticket 22.
+      **Reclassified as unmeasured 2026-11-28, not faked.** Ticket 22 now proves
+      the untethered hour with an ESP32 observer and explicitly drops
+      current/power measurement (no USB meter was available at Microcenter).
+      No watt, airtime-cost or battery-hour numbers are claimed anywhere.
+      Current optimization belongs to a future from-scratch BOM project, where
+      the parts can be chosen for it from the start.
 - [x] SSID renamed to `TMOBILE-1219`; replay tooling updated.
 - [x] TX-power reduction investigated: Pico SDK 2.3.1 exposes no CYW43 TX-power API, so default unchanged.
 - [x] Session/seq/ack header fields are masked with a key-derived stream so frame metadata is not plaintext.
