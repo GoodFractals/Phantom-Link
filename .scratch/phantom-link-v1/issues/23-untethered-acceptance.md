@@ -2,7 +2,7 @@
 
 **What to build:** The full pair runs from its packs with no USB attached and passes the untethered checks.
 
-**Blocked by:** 21, 22
+**Blocked by:** 21 (closed), 22 (refactored 2026-11-28 — no current measurement required; ESP32 observer + untethered hour)
 
 **Status:** ready-for-human
 

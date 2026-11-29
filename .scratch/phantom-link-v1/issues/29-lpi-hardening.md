@@ -11,6 +11,11 @@
 - [x] A bounded-jitter constant-rate decoy generator emits harmless control frames while idle.
 - [x] Decoys never carry message DATA and never inflate `msgdrop` or mask ACK/retransmit failures.
 - [ ] Airtime and power cost of decoys is measured in ticket 22.
+      **Refactored 2026-11-28:** ticket 22 now proves the untethered hour with an
+      ESP32 observer and explicitly drops current/power measurement (no USB
+      meter available). This checkbox is **reclassified as unmeasured**, not a
+      blocker: no watt/airtime numbers will be claimed anywhere. Current
+      optimization belongs to a future from-scratch BOM project.
 - [x] SSID renamed to `TMOBILE-1219`; replay tooling updated.
 - [x] TX-power reduction investigated: Pico SDK 2.3.1 exposes no CYW43 TX-power API, so default unchanged.
 - [x] Session/seq/ack header fields are masked with a key-derived stream so frame metadata is not plaintext.
