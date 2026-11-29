@@ -750,6 +750,9 @@ static void note_peer(const ip_addr_t *addr, u16_t port) {
 
 static void sta_use_static_ip(void);  // forward decl for set_link_down()
 
+/* Stable session id across repeated HELLO retries while unlinked. */
+static uint32_t handshake_id = 0;
+
 static void set_link_up(const char *why) {
     uint32_t now = now_ms();
     last_heard_ms = now;
@@ -757,6 +760,7 @@ static void set_link_up(const char *why) {
     if (link_state == LINK_UP) return;
 
     link_state = LINK_UP;
+    handshake_id = 0;          /* next outage gets a fresh id */
     last_ping_ms = now;
     last_hello_ms = now;
     ui_active = true;
@@ -840,14 +844,21 @@ static void adopt_session(uint32_t id, const char *why) {
            (unsigned)old);
 }
 
+/* Ticket (link recovery): while the link is down the STA re-sends HELLO every
+ * second. Each HELLO must carry the SAME session id, otherwise a recovering
+ * AP adopts a new id on every packet and never converges. The id is replaced
+ * only when a handshake finally succeeds (set_link_up) or a user teardown
+ * clears it. */
 static void begin_handshake(void) {
-    uint32_t id = get_rand_32();
-    if (id == 0) id = 1; /* keep zero as the "no session" sentinel */
+    if (handshake_id == 0) {
+        handshake_id = get_rand_32();
+        if (handshake_id == 0) handshake_id = 1; /* zero = "no session" sentinel */
+    }
     if (keys_cleared) {
         psk_derive_keys();
         register_key_secrets();
     }
-    adopt_session(id, "new");
+    adopt_session(handshake_id, "new");
 }
 
 static void request_teardown(const char *reason) {
@@ -2062,6 +2073,23 @@ static void wifi_service(uint32_t now) {
     static uint32_t transient_since = 0;
 
     if (is_ap) {
+        /* Ticket (link recovery): the AP used to just set wifi_ready = true
+         * and return, so if the AP interface ever dropped the firmware never
+         * noticed and there was no path back to LINK UP. Check the real
+         * interface state and re-enable AP mode if it fell. wifi_init() is
+         * idempotent enough for this path (AP branch only). */
+        int ap_st = (int)cyw43_tcpip_link_status(&cyw43_state, CYW43_ITF_AP);
+        if (ap_st != CYW43_LINK_UP) {
+            static uint32_t ap_retry_ms = 0;
+            if ((int32_t)(now - ap_retry_ms) >= (int32_t)2000u) {
+                ap_retry_ms = now;
+                printf("AP interface down (st=%d); re-enabling\n", ap_st);
+                cyw43_arch_enable_ap_mode(WIFI_SSID, WIFI_PASSWORD,
+                                          CYW43_AUTH_WPA2_AES_PSK);
+            }
+            wifi_ready = false;
+            return;
+        }
         wifi_ready = true;
         return;
     }
