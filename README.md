@@ -1,19 +1,21 @@
 # Phantom Link: Encrypted Wireless Covert Channel [Active - WIP]
 
 Have you ever wanted to use Wi-Fi in the middle of the desert?
-Phantom Link is a standalone, encrypted, bidirectional wireless communication device built from scratch using two Raspberry Pi Pico 2 W microcontrollers. 
+Phantom Link is a standalone, encrypted, bidirectional wireless communication device built from scratch using two Raspberry Pi Pico 2 W microcontrollers.
 
-This project demonstrates low-level hardware hacking, bypassing standard Wi-Fi networking stacks to establish a custom, encrypted UDP link. Messages are encrypted, transmitted over raw 2.4GHz RF, decrypted, and displayed on standalone OLED hardware.
+*Covert* here uses the everyday sense: the message content is not openly readable. The link itself is not hidden — SSID, BSSID, frame sizes, and timing are visible, and the CYW43 MAC/PHY is untouched. This is not a steganographic covert channel.
+
+Built on the public Pico SDK interfaces over a proprietary Wi-Fi firmware blob, every security property lives in our own protocol layer above it. Messages are encrypted, framed, sent over UDP, decrypted, and rendered on standalone OLED hardware.
 
 ## Architecture
 
 The system operates without a standard Wi-Fi router. The Receiver (RX) acts as a private Access Point, and the Transmitter (TX) connects as a client via a forced static IP to bypass DHCP timing constraints. 
 
-Once the link is established, the TX packages plaintext into a custom C `struct`, encrypts the payload, and blasts it over a custom UDP socket. The RX intercepts the packet, verifies the size and sync word, decrypts the payload, and updates the SPI OLED screen.
+Once the link is established, the TX packages plaintext into a framed datagram, encrypts the payload, and sends it over UDP. The RX verifies framing, CRC, session ID, and replay window, decrypts the payload, and updates the SPI OLED screen.
 
 ## Key Features
 
-*   **Custom Encryption:** Utilizes an XOR cipher (moving to Speck in future updates) to encrypt payloads before transmission.
+*   **Layered Cryptography:** Speck128 CTR + CMAC default with ChaCha20-Poly1305 as a compile-time option; ephemeral X25519 forward secrecy, a per-frame key ratchet, and ECDH-derived header masking. Replay window, tamper detection, and BYE zeroization are verified on hardware.
 *   **Custom Packet Structs:** Packets are packed with `__attribute__((packed))` to ensure byte-for-byte alignment across the link.
 *   **Pixel-Perfect UI Pipeline:** Developed a custom Python/ImageMagick pipeline to convert 128x64 PNG assets into 1024-byte C-arrays, bypassing bloated graphics libraries and achieving a true 1:1 pixel ratio on the SH1106 OLED.
 *   **Hardware Interfacing:** Custom SPI driver written from scratch for the OLED, and analog joystick input via the ADC.
