@@ -156,8 +156,10 @@ static const char *const tap_groups[] = {
 };
 
 static int current_page = 0;
-static int cursor_row = 0;
-static int cursor_col = 0;
+/* Boot cursor on JKL (row 1, col 1) — centred, and a useful first keystroke.
+ * SEND looked right but was a dead first action with no message typed yet. */
+static int cursor_row = 1;
+static int cursor_col = 1;
 static bool ui_active = true;
 static char current_message[MAX_TEXT_CHARS + 1u] = "";
 static int msg_length = 0;
