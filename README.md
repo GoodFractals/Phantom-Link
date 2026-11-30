@@ -28,7 +28,7 @@ Once the link is established, the TX packages plaintext into a custom C `struct`
 
 ## Gallery
 
-### Untethered: two Pico 2 W rigs on $5 power banks, no PC. ESP32 watches as a passive observer.
+### Untethered: two Pico 2 W rigs on 2000mah power banks, no PC. ESP32 watches as a passive observer.
 <img width="1828" height="1828" alt="IMG_20261130_132820000_HDR" src="https://github.com/user-attachments/assets/55cb98d5-1405-4067-a042-a7bbbb7e1cf5" />
 
 <img width="3072" height="3072" alt="IMG_20261101_175008064_HDR" src="https://github.com/user-attachments/assets/de9636a9-d38e-4655-bdd7-4e771551e8ba" />
