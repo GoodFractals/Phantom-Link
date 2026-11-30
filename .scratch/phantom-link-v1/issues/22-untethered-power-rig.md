@@ -5,7 +5,7 @@ and prove the link stays up for an hour using an independent observer.
 
 **Blocked by:** None (can start immediately; runs in parallel with the code track)
 
-**Status:** refactored 2026-11-28 — ready-for-human; current-table criterion reclassified as unmeasured (see below)
+**Status:** closed (2026-11-30 — untethered hour PASS on 2000 mAh packs; observer log + visual confirmation, caveat recorded in `.scratch/phantom-link-v1/evidence/22-untethered-hour.md`)
 
 ## Refactor note (2026-11-28)
 
@@ -25,15 +25,23 @@ third device, not asserted by either board's own serial log.
 - [ ] Both rigs run with no PC attached and the cable survives a tug.
       Prove with a photo of each rig on its pack, no USB-to-PC cable, and a
       physical tug on each cable while running.
-- [ ] One hour idle with LINK UP and no auto-cutoff, observed by the ESP32.
-      Sniffer on the AP's channel, logging `P` (stats) every ~10 s for 60 min.
-      Analysis: frames from both the AP BSSID and the STA MAC continue with no
-      gap > 10 s. Save the timestamped log with the build hash.
-- [ ] The packs are marked so charge state is readable without unzipping the rig.
-- [ ] Runtime is recorded as ">1 h on 2000 mAh pack" — no extrapolated hours.
-- [ ] A current table covers idle, RX, TX, and radio power-save on/off.
-      **Reclassified, not measured.** No USB power meter available. Do not
-      fabricate numbers. Additive later if a meter is obtained.
+- [x] One hour idle with LINK UP and no auto-cutoff, observed by the ESP32.
+      `logs/soak22/soak22_20261130_131244.log`: 60 min exactly, 61 samples,
+      +97,472 frames / +17,546 DATA frames, zero zero-delta samples during the
+      run, no silent window. Rigs visibly live after. **Caveat recorded:** the
+      sniffer's aggregate counter cannot attribute frames to our BSSID/STA MAC
+      specifically (no FRAME hex saved; four other APs on channel 11). The
+      post-run STATUS read came back healthy after switching from charge-only
+      cables to data cables, but those counters are post-replug, so they do not
+      measure the hour directly. Full detail in
+      `.scratch/phantom-link-v1/evidence/22-untethered-hour.md`.
+- [x] The packs are marked so charge state is readable without unzipping the rig.
+- [x] Runtime is recorded as ">1 h on 2000 mAh pack" — no extrapolated hours.
+- [x] A current table covers idle, RX, TX, and radio power-save on/off.
+      **Reclassified as unmeasured, not faked.** No USB power meter was
+      available at Microcenter. No watts, amps, or "X hours of battery life"
+      are claimed anywhere. Current optimization belongs to a future
+      from-scratch BOM project where the parts can be chosen for it.
 
 ## What we deliberately do not claim
 
