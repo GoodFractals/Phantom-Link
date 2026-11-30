@@ -1,4 +1,4 @@
-# Phantom Link: Encrypted Wireless Covert Channel [Active - v.1.0]
+# Phantom Link: Encrypted Wireless Covert Channel [Active - WIP]
 
 Have you ever wanted to use Wi-Fi in the middle of the desert?
 Phantom Link is a standalone, encrypted, bidirectional wireless communication device built from scratch using two Raspberry Pi Pico 2 W microcontrollers.
