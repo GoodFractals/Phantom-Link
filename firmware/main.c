@@ -131,7 +131,7 @@ static const UiRect UI_LINK_MARK = { 99, 59, 4, 4 };
  * the hit boxes and the exact visible outlines (no -1/+2 expansion). */
 static const BoxRect alpha_boxes[4][3] = {
     { {6, 21, 30, 31},  {49, 21, 72, 31},  {94, 21, 117, 31} },  // SEND ABC DEF
-    { {7, 32, 29, 42},  {49, 32, 72, 42},  {94, 32, 118, 42} },  // GHI JKL MNO
+    { {7, 32, 29, 42},  {49, 32, 72, 42},  {94, 32, 119, 42} },  // GHI JKL MNO
     { {7, 43, 30, 53},  {49, 43, 73, 53},  {90, 43, 122, 53} },  // PQR STU WXYZ
     { {7, 54, 32, 64},  {52, 55, 70, 64},  {84, 53, 124, 64} }   // 123+ SPC PUNC
 };
