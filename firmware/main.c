@@ -123,7 +123,7 @@ typedef struct { int x1, y1, x2, y2; } BoxRect;
 /* Ticket 24: named UI regions. Drawing code uses these instead of scattering
  * literal coordinates; no protocol or timing constant lives here. */
 typedef struct { uint8_t x, y, w, h; } UiRect;
-static const UiRect UI_SIGNAL_CELL = { 98, 41, 20, 10 };
+static const UiRect UI_SIGNAL_CELL = { 98, 40, 20, 11 };  /* newest art bar tops at row 40 */
 static const UiRect UI_BAT_CELL = { 88, 42, 32, 11 };
 static const UiRect UI_LINK_MARK = { 93, 57, 5, 4 };  /* baked hollow square */
 
