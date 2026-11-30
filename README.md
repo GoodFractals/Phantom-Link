@@ -58,25 +58,62 @@ Once the link is established, the TX packages plaintext into a custom C `struct`
 
 ## Roadmap
 
-- [x] Establish encrypted UDP link over private AP.
-- [x] Develop custom SPI OLED driver and PNG-to-C pipeline.
-- [x] Implement T9 text-input UI (Alpha/Numeric states) with joystick navigation.
-- [x] Create manual sprites for each typable character and symbol for custom font insertion [single-pass].
-- [x] Implement button functionality and menu wrap-around logic.
-- [x] Upgrade payload encryption to Speck CTR + CMAC (encrypt-then-MAC, verify before decrypt).
-- [x] Add ChaCha20-Poly1305 as a verified compile-time suite option.
-- [x] Add X25519 forward secrecy with a fresh key pair per session.
-- [x] Add a per-frame key ratchet and ECDH-derived header masking.
-- [x] Add replay window, tamper rejection, wrong-PSK `AUTH FAILED`, and BSSID identity binding.
-- [x] Add remote zeroization on BYE, watchdog recovery, and STATUS counters that survive a power cycle.
-- [x] Prove the session state machine with TLC+ and the wire arithmetic with Z3.
-- [x] Run a 24-hour soak: 288 cycles, one session, zero resets.
-- [x] Measure SFO decode rate at three distances; report the worst result (6 ft fails, 4 ft holds).
-- [x] Verify hardware crypto acceptance: replay, tamper, wrong PSK, and a no-PSK RF capture with zero plaintext.
-- [x] Get open-source review: machine-assisted findings published in ticket 37; public human-review offer in PR #2.
-- [ ] Finalize the custom UI: splash, main menu, numeric page, and legibility photos.
-- [ ] Package into enclosures, tidy wiring, and prove untethered operation on 2000 mAh packs with an ESP32 observer.
-- [ ] Cut the `v1.0` tag with `SHA256SUMS` and record an uncut demo video outdoors.
+### Foundation — one source, two boards
+
+- [x] Build one `firmware/main.c` with two CMake targets; `IS_AP` selects only the Wi-Fi role.
+- [x] Establish an encrypted UDP link over a private WPA2 AP with static addressing (the SDK AP build has no DHCP server).
+- [x] Learn the peer address from received datagrams and bind the STA to the enrolled AP BSSID.
+- [x] Develop a custom SPI OLED driver with a page-major framebuffer and a PNG-to-C art pipeline.
+- [x] Implement T9 text input on both Alpha and Numeric pages, with joystick navigation and multi-tap timing.
+- [x] Draw the full 49-code alphabet from hand-authored font sprites; support scrolling for long messages.
+- [x] Implement SELECT / DELETE / BACK, menu wrap-around, and the two-button teardown chord.
+- [x] Round-trip a 21-glyph message under 10% induced loss; bound retransmits with ACK-based recovery.
+
+### Crypto — layered from the primitive up
+
+- [x] Implement Speck128/128 CTR + CMAC with published KAT vectors and RFC 4493 CMAC tests.
+- [x] Use encrypt-then-MAC with verify-before-decrypt and a constant-time tag compare.
+- [x] Add role-based directional keys from a CMAC KDF, with domain-separated labels.
+- [x] Add ChaCha20-Poly1305 as a verified compile-time suite option (`PHANTOM_USE_AEAD`).
+- [x] Add ephemeral X25519 per session (mbedTLS), with a fresh key pair on every handshake after a recovery fix.
+- [x] Mix the ECDH shared secret, PSK, and session ID into traffic keys via a two-stage KDF.
+- [x] Add a per-frame key ratchet with an 8-slot wrap-aware window; restore ratchet state on failed authentication.
+- [x] Add forward secrecy to the shipped build: a leaked PSK cannot decrypt recorded sessions.
+- [x] Add ECDH-derived CTR masking for session ID / seq / ack, with a clear-prefix key selector.
+- [x] Add a key-confirmation tag on HELLO / HELLO_ACK; wrong PSK produces `AUTH FAILED`, no LINK UP.
+- [x] Add replay-window rejection, tamper detection, and distinct `duplicate` / `stale` / `wrong` / `crypto` counters.
+- [x] Add zeroization on BYE and peer-BYE, wiping keys, ECDH state, and all message plaintext copies.
+- [x] Add an 8 s watchdog that recovers a forced hang, and STATUS counters persisted to flash across power cycles.
+
+### Hardware acceptance — measured, not asserted
+
+- [x] Pass T2–T12 on both boards with framed messages and archived serial logs.
+- [x] Capture the RF link with a password-less ESP32 sniffer: 73 DATA frames, zero plaintext hits.
+- [x] Verify replay, tamper, and wrong-PSK rejection on hardware with matching counters.
+- [x] Prove 20/20 restart recoveries (10 AP + 10 STA) with fresh sessions and bounded backoff.
+- [x] Run a 24-hour soak: 288 cycles, one session, 447k+ frames, zero resets or crypto errors.
+- [x] Pull power from each board mid-traffic and confirm re-link after moving back into range.
+- [x] Run a wide-area sanity check: 2 ft and 4 ft hold, 6 ft fails — worst result reported, not hidden.
+- [x] Pin the AP to the least-overlapped channel and document that it does not extend the antenna-limited range.
+
+### Verification — model proofs plus physical evidence
+
+- [x] Check the session state machine exhaustively with TLA+/TLC (13 states, five invariants).
+- [x] Prove wire bounds and serial-number arithmetic with Z3 (seven properties).
+- [x] Stage a CBMC harness for frame decode bounds (not run: Windows installer failed — recorded honestly).
+- [x] Publish machine-assisted security findings and fix the two high-severity issues it found.
+- [x] Publish a public human-review offer (PR #2) without claiming the work was reviewed.
+- [x] Write a claims ledger tying every asserted capability to a ticket, a proof, and a boundary.
+
+### Remaining — the closing stretch
+
+- [ ] Finalize the numeric page art and the firmware/art SSI-bar conflict; capture arm's-length legibility photos.
+- [ ] Capture the LINK UP vs. NO LINK reference photo with the peer powered off.
+- [ ] Tidy both rigs' wiring and package them for the untethered demo.
+- [ ] Complete the one-hour untethered run observed by the ESP32 sniffer on both boards' traffic.
+- [ ] Complete untethered acceptance: boot/link under 5 s, a 21-glyph message both ways, repeated once.
+- [ ] Cut the `v1.0` annotated tag, write `SHA256SUMS`, and rebuild both targets from a clean checkout.
+- [ ] Record one uncut demo video outdoors: boot, link, encrypted send both ways, tamper, SFO stats.
 - [ ] Publish: README, protocol note, claims ledger, and release notes match the shipped hashes.
 
 **Scope note:** the SFO channel is application-layer telemetry, not MAC-layer steganography. No covertness is claimed. Antenna traces and OTP hardening are deliberately out of scope — modifying the certified module or burning irreversible OTP would trade real reliability for a marginal gain.
