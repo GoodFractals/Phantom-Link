@@ -123,9 +123,9 @@ typedef struct { int x1, y1, x2, y2; } BoxRect;
 /* Ticket 24: named UI regions. Drawing code uses these instead of scattering
  * literal coordinates; no protocol or timing constant lives here. */
 typedef struct { uint8_t x, y, w, h; } UiRect;
-static const UiRect UI_SIGNAL_CELL = { 98, 21, 20, 18 };
+static const UiRect UI_SIGNAL_CELL = { 98, 41, 20, 10 };
 static const UiRect UI_BAT_CELL = { 88, 42, 32, 11 };
-static const UiRect UI_LINK_MARK = { 99, 59, 4, 4 };
+static const UiRect UI_LINK_MARK = { 93, 57, 5, 4 };  /* baked hollow square */
 
 /* Pixel-perfect coordinates from the user's final 128x64 art. These are both
  * the hit boxes and the exact visible outlines (no -1/+2 expansion). */
@@ -139,11 +139,12 @@ static const BoxRect alpha_boxes[4][3] = {
 // Only non-zero rectangles are selectable. [0][2] is the [ . ] indicator and
 // [2][2] is BAT:. The numeric bottom-right [3][2] is the LINK indicator, not a
 // punctuation key; the alpha page is the only page with a punctuation key.
+/* Numeric page coordinates from user's final art (2026-11-29). */
 static const BoxRect numeric_boxes[4][3] = {
-    { {7, 20, 40, 30}, {0, 0, 0, 0},     {0, 0, 0, 0} },       // 123   (dead)      [ . ]
-    { {7, 31, 40, 41}, {0, 0, 0, 0},     {0, 0, 0, 0} },       // 456
-    { {7, 42, 40, 52}, {0, 0, 0, 0},     {0, 0, 0, 0} },       // 789   (dead)      BAT:
-    { {7, 53, 40, 63}, {52, 55, 70, 64}, {0, 0, 0, 0} }        // 0=+-  SPACE       LINK
+    { {9, 21, 29, 31},  {0, 0, 0, 0},     {0, 0, 0, 0} },       // 123
+    { {7, 32, 30, 42},  {0, 0, 0, 0},     {0, 0, 0, 0} },       // 456
+    { {7, 43, 31, 53},  {0, 0, 0, 0},     {0, 0, 0, 0} },       // 789
+    { {4, 54, 37, 64},  {52, 55, 70, 64}, {0, 0, 0, 0} }        // 0=+-""  SPACE
 };
 
 // Group 8 is the alpha punctuation key. The numeric page has no punctuation
@@ -173,6 +174,8 @@ static bool resend_on_next_loop = false;
 /* SSI bars: STA measures RSSI; AP mirrors the same value relayed in PING. */
 static int signal_bars = 0;      // STA's own RSSI, 0..4 (0 = no reading)
 static int peer_signal_bars = 0; // AP's copy, relayed in STA PING payload
+
+/* SSI bars: STA measures RSSI; AP mirrors the same value relayed in PING. */
 static int active_group = -1;
 static int tap_count = 0;
 static uint32_t last_tap_ms = 0;
@@ -1754,11 +1757,10 @@ static void hud_tick(uint32_t now) {
 
 static void draw_status_hud(void) {
     static const uint8_t bar_x[4] = { 98, 103, 108, 113 };
-    static const uint8_t bar_h[4] = { 5, 9, 13, 17 };
+    static const uint8_t bar_h[4] = { 3, 5, 7, 9 };
     const int baseline = UI_SIGNAL_CELL.y + UI_SIGNAL_CELL.h - 1;
 
-    /* Clear baked placeholders every frame: the signal cell still carries a
-     * dot and the BAT cell a fake label until this art pass. */
+    /* Clear baked placeholders so only the live bars/indicator show. */
     oled_fill_rect(UI_SIGNAL_CELL.x, UI_SIGNAL_CELL.y,
                    UI_SIGNAL_CELL.w, UI_SIGNAL_CELL.h, false);
     oled_fill_rect(UI_BAT_CELL.x, UI_BAT_CELL.y,
@@ -1777,18 +1779,10 @@ static void draw_status_hud(void) {
         oled_fill_rect(UI_BAT_CELL.x + 20u, UI_BAT_CELL.y + 3u, 8u, 4u, true);
     }
 
-    /* LINK: filled square = UP, X = NO LINK (a different shape, not just a
-     * missing fill). The baked "LINK" label stays visible beside the mark. */
+    /* Fill the baked hollow square when linked; leave it hollow when down. */
     if (link_state == LINK_UP) {
         oled_fill_rect(UI_LINK_MARK.x, UI_LINK_MARK.y,
                        UI_LINK_MARK.w, UI_LINK_MARK.h, true);
-    } else {
-        for (int i = 0; i < 4; i++) {
-            oled_fill_rect((uint8_t)(UI_LINK_MARK.x + i),
-                           (uint8_t)(UI_LINK_MARK.y + i), 1u, 1u, true);
-            oled_fill_rect((uint8_t)(UI_LINK_MARK.x + i),
-                           (uint8_t)(UI_LINK_MARK.y + 3u - i), 1u, 1u, true);
-        }
     }
 }
 
