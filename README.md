@@ -62,8 +62,21 @@ Once the link is established, the TX packages plaintext into a custom C `struct`
 - [x] Develop custom SPI OLED driver and PNG-to-C pipeline.
 - [x] Implement T9 text-input UI (Alpha/Numeric states) with joystick navigation.
 - [x] Create manual sprites for each typable character and symbol for custom font insertion [single-pass].
-- [x] Implement button functionality and menu wrap-around logic
-- [ ] Upgrade payload encryption to Speck Cipher.
-- [ ] Implement MAC-layer steganography (StegoFrameOrder-Esque Protocol) for stealth signaling.
-- [ ] Package into enclosure and untether using 2000mah battery bank.
-- [ ] [Undecided/Optional] Dig up antenna trace to solder intel 2.4 ghz antenna on each Pico for signal amplification.
+- [x] Implement button functionality and menu wrap-around logic.
+- [x] Upgrade payload encryption to Speck CTR + CMAC (encrypt-then-MAC, verify before decrypt).
+- [x] Add ChaCha20-Poly1305 as a verified compile-time suite option.
+- [x] Add X25519 forward secrecy with a fresh key pair per session.
+- [x] Add a per-frame key ratchet and ECDH-derived header masking.
+- [x] Add replay window, tamper rejection, wrong-PSK `AUTH FAILED`, and BSSID identity binding.
+- [x] Add remote zeroization on BYE, watchdog recovery, and STATUS counters that survive a power cycle.
+- [x] Prove the session state machine with TLC+ and the wire arithmetic with Z3.
+- [x] Run a 24-hour soak: 288 cycles, one session, zero resets.
+- [x] Measure SFO decode rate at three distances; report the worst result (6 ft fails, 4 ft holds).
+- [x] Verify hardware crypto acceptance: replay, tamper, wrong PSK, and a no-PSK RF capture with zero plaintext.
+- [x] Get open-source review: machine-assisted findings published in ticket 37; public human-review offer in PR #2.
+- [ ] Finalize the custom UI: splash, main menu, numeric page, and legibility photos.
+- [ ] Package into enclosures, tidy wiring, and prove untethered operation on 2000 mAh packs with an ESP32 observer.
+- [ ] Cut the `v1.0` tag with `SHA256SUMS` and record an uncut demo video outdoors.
+- [ ] Publish: README, protocol note, claims ledger, and release notes match the shipped hashes.
+
+**Scope note:** the SFO channel is application-layer telemetry, not MAC-layer steganography. No covertness is claimed. Antenna traces and OTP hardening are deliberately out of scope — modifying the certified module or burning irreversible OTP would trade real reliability for a marginal gain.
