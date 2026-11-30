@@ -167,6 +167,10 @@ static bool pending_resend = false;
 /* set_link_up() can run inside the lwIP callback; arm here and let the main
  * loop do the actual send on its own stack with the fresh session keys. */
 static bool resend_on_next_loop = false;
+
+/* SSI bars: STA measures RSSI; AP mirrors the same value relayed in PING. */
+static int signal_bars = 0;      // STA's own RSSI, 0..4 (0 = no reading)
+static int peer_signal_bars = 0; // AP's copy, relayed in STA PING payload
 static int active_group = -1;
 static int tap_count = 0;
 static uint32_t last_tap_ms = 0;
@@ -702,6 +706,11 @@ static bool send_control_frame(uint8_t type) {
 
         err = send_frame_to(dst, port, type, 0, payload,
                             (uint8_t)plen, 0);
+    } else if (type == PROTO_TYPE_PING && !is_ap) {
+        /* SSI relay: the STA is the only side with an RSSI reading. Send our
+         * bar count in the PING payload so the AP shows the same bars. */
+        uint8_t bars = (uint8_t)signal_bars;
+        err = send_frame_to(dst, port, type, 0, &bars, 1u, 0);
     } else {
         err = send_frame_to(dst, port, type, 0, NULL, 0, 0);
     }
@@ -798,6 +807,8 @@ static void set_link_down(const char *why) {
     link_state = LINK_DOWN;
     peer_valid = false;
     manual_ping = false;
+    signal_bars = 0;
+    peer_signal_bars = 0;
     proto_session_init(&session, 0);
     proto_msg_rx_reset(&rx_msg);
     ui_active = true;
@@ -1238,6 +1249,10 @@ static void handle_frame(const proto_frame_view_t *frame, const ip_addr_t *addr,
         break;
 
     case PROTO_TYPE_PING: {
+        /* STA relays its signal bars in the PING payload; AP mirrors them. */
+        if (is_ap && frame->payload_len >= 1u && frame->payload) {
+            peer_signal_bars = frame->payload[0] & 0x0Fu;
+        }
         bool pong_sent = send_control_frame(PROTO_TYPE_PONG);
         if (link_state != LINK_UP && pong_sent) set_link_up("PING");
         break;
@@ -1707,7 +1722,6 @@ static void draw_text_tail(int x, int y, const char *text, const char *prefix,
 // The baked numeric page reserves three cells that the cursor never visits:
 // a tall signal box at x 96-120, y 20-39; "BAT:" at y 42-52; and "LINK" at
 // x 105-122, y 56-63. Only the signal and link cells have live data today.
-static int signal_bars = 0; // 0..4; 0 also means "no reading"
 static uint32_t next_rssi_ms = 0;
 
 static void hud_tick(uint32_t now) {
@@ -1748,7 +1762,9 @@ static void draw_status_hud(void) {
     oled_fill_rect(UI_BAT_CELL.x, UI_BAT_CELL.y,
                    UI_BAT_CELL.w, UI_BAT_CELL.h, false);
 
-    for (int i = 0; i < signal_bars && i < 4; i++) {
+    int bars = is_ap ? peer_signal_bars : signal_bars;
+    if (link_state != LINK_UP) bars = 0;
+    for (int i = 0; i < bars && i < 4; i++) {
         oled_fill_rect(bar_x[i], baseline - bar_h[i], 4, bar_h[i], true);
     }
 
