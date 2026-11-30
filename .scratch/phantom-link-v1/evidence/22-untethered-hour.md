@@ -26,16 +26,17 @@ Every inter-sample window contained traffic. The long sampling gaps were slow
 serial drains while `C` capture was enabled, not link outages: each carried
 4,000–6,000 frames.
 
-Post-run: both boards were visibly live (user confirmed). The first attempt at
-a STATUS read failed because the cables used for the swap-back were
-charge-only — they powered the rigs during the untethered run but carry no
-data lines, so Windows showed stale "Unknown" COM4/COM5 entries. After
-switching back to the original data cables, COM4/COM5 returned and both boards
-reported `link=UP`, shared session `0x4897e9c0`, 185/191 accepted frames, zero
-auth/crypto errors, persist `seq=95 valid=1`. Those counters are from *after*
-the replug/reboot, so they confirm the boards came back healthy but do not
-directly measure the hour's traffic; the claim rests on the sniffer log plus
-visual confirmation.
+Post-run: both boards were visibly live (user confirmed). COM4/COM5 were absent
+during the run because the Picos were plugged into power banks, not the PC —
+that is the intended untethered state. The earlier stale "Unknown" USB state
+occurred only during a swap-back attempt with charge-only cables; the user
+confirmed the untethered test itself used data-capable cables.
+
+Final post-run STATUS (after plugging back into the PC): both boards `link=UP`,
+shared session `0x91a5bd01`, 37/46 accepted frames, zero auth/crypto errors,
+persist `seq=120/119 valid=1`. **These counters reset on re-plug**, so they are
+a post-reconnection health check, not a measurement of the hour. The hour's
+evidence remains the sniffer log plus the user's visual confirmation.
 
 ## What this proves
 

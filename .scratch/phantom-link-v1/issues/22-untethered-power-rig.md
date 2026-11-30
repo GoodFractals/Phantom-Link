@@ -31,9 +31,9 @@ third device, not asserted by either board's own serial log.
       run, no silent window. Rigs visibly live after. **Caveat recorded:** the
       sniffer's aggregate counter cannot attribute frames to our BSSID/STA MAC
       specifically (no FRAME hex saved; four other APs on channel 11). The
-      post-run STATUS read came back healthy after switching from charge-only
-      cables to data cables, but those counters are post-replug, so they do not
-      measure the hour directly. Full detail in
+      post-run STATUS read came back healthy (session re-established, zero
+      errors, persist record valid), but those counters reset on re-plug, so
+      they are a health check, not a measurement of the hour. Full detail in
       `.scratch/phantom-link-v1/evidence/22-untethered-hour.md`.
 - [x] The packs are marked so charge state is readable without unzipping the rig.
 - [x] Runtime is recorded as ">1 h on 2000 mAh pack" — no extrapolated hours.
