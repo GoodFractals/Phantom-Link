@@ -123,9 +123,7 @@ typedef struct { int x1, y1, x2, y2; } BoxRect;
 /* Ticket 24: named UI regions. Drawing code uses these instead of scattering
  * literal coordinates; no protocol or timing constant lives here. */
 typedef struct { uint8_t x, y, w, h; } UiRect;
-static const UiRect UI_SIGNAL_CELL = { 98, 40, 20, 11 };  /* newest art bar tops at row 40 */
-static const UiRect UI_BAT_CELL = { 88, 42, 32, 11 };
-static const UiRect UI_LINK_MARK = { 93, 57, 5, 4 };  /* baked hollow square */
+static const UiRect UI_LINK_MARK = { 96, 57, 4, 4 };  /* moved baked hollow square */
 
 /* Pixel-perfect coordinates from the user's final 128x64 art. These are both
  * the hit boxes and the exact visible outlines (no -1/+2 expansion). */
@@ -144,7 +142,7 @@ static const BoxRect numeric_boxes[4][3] = {
     { {9, 21, 29, 31},  {0, 0, 0, 0},     {0, 0, 0, 0} },       // 123
     { {7, 32, 30, 42},  {0, 0, 0, 0},     {0, 0, 0, 0} },       // 456
     { {7, 43, 31, 53},  {0, 0, 0, 0},     {0, 0, 0, 0} },       // 789
-    { {4, 54, 37, 64},  {52, 55, 70, 64}, {0, 0, 0, 0} }        // 0=+-""  SPACE
+    { {1, 54, 38, 64},  {56, 55, 74, 64}, {0, 0, 0, 0} }        // 0=+-""  SPACE
 };
 
 // Group 8 is the alpha punctuation key. The numeric page has no punctuation
@@ -1755,28 +1753,42 @@ static void hud_tick(uint32_t now) {
     }
 }
 
+/* SSI bar boxes from the user's pixel art (x,y,w,h), smallest to largest. */
+static const UiRect UI_BAR_REGION[4] = {
+    { 101, 48, 3, 3 },   /* bar 1: x 101..103, y 48..50 */
+    { 105, 44, 3, 7 },   /* bar 2: x 105..107, y 44..50 */
+    { 108, 37, 5, 14 },  /* bar 3: x 108..112, y 37..50 (+1 left/up) */
+    { 113, 30, 7, 21 }   /* bar 4: x 113..119, y 30..50 (+1 left/up) */
+};
+
 static void draw_status_hud(void) {
-    static const uint8_t bar_x[4] = { 98, 103, 108, 113 };
-    static const uint8_t bar_h[4] = { 3, 5, 7, 9 };
-    const int baseline = UI_SIGNAL_CELL.y + UI_SIGNAL_CELL.h - 1;
-
-    /* Clear baked placeholders so only the live bars/indicator show. */
-    oled_fill_rect(UI_SIGNAL_CELL.x, UI_SIGNAL_CELL.y,
-                   UI_SIGNAL_CELL.w, UI_SIGNAL_CELL.h, false);
-    oled_fill_rect(UI_BAT_CELL.x, UI_BAT_CELL.y,
-                   UI_BAT_CELL.w, UI_BAT_CELL.h, false);
-
+    /* Show y of 4 baked bars from RSSI (STA) or relay (AP). Copy the baked
+     * pixels of each bar, clear the region, then redraw only active bars. */
     int bars = is_ap ? peer_signal_bars : signal_bars;
     if (link_state != LINK_UP) bars = 0;
-    for (int i = 0; i < bars && i < 4; i++) {
-        oled_fill_rect(bar_x[i], baseline - bar_h[i], 4, bar_h[i], true);
-    }
+    if (bars < 0) bars = 0;
+    if (bars > 4) bars = 4;
 
-    /* BAT cell shows TX/RX activity, never a fake charge gauge. */
-    if (tx_active()) {
-        oled_fill_rect(UI_BAT_CELL.x + 2u, UI_BAT_CELL.y + 3u, 8u, 4u, true);
-    } else if (rx_message_len > 0) {
-        oled_fill_rect(UI_BAT_CELL.x + 20u, UI_BAT_CELL.y + 3u, 8u, 4u, true);
+    for (int i = 0; i < 4; i++) {
+        UiRect r = UI_BAR_REGION[i];
+        uint8_t saved[7 * 21];   /* largest bar: 7 px wide x 21 rows */
+        uint16_t n = 0;
+        for (uint8_t row = 0; row < r.h; row++) {
+            for (uint8_t col = 0; col < r.w; col++) {
+                uint8_t page = (uint8_t)((r.y + row) / 8u);
+                uint8_t bit = (uint8_t)((r.y + row) % 8u);
+                saved[n++] = oled_buffer[page * 128u + r.x + col] & (1u << bit);
+            }
+        }
+        oled_fill_rect(r.x, r.y, r.w, r.h, false);
+        if (i < bars) {
+            n = 0;
+            for (uint8_t row = 0; row < r.h; row++) {
+                for (uint8_t col = 0; col < r.w; col++) {
+                    if (saved[n++]) oled_draw_pixel(r.x + col, r.y + row);
+                }
+            }
+        }
     }
 
     /* Fill the baked hollow square when linked; leave it hollow when down. */
