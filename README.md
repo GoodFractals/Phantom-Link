@@ -73,6 +73,7 @@ Once the link is established, the TX packages plaintext into a framed datagram, 
 - [x] Implement T9 text input on both Alpha and Numeric pages, with joystick navigation and multi-tap timing.
 - [x] Draw the full 49-code alphabet from hand-authored font sprites; support scrolling for long messages.
 - [x] Implement SELECT / DELETE / BACK, menu wrap-around, and the two-button teardown chord.
+- [x] Add three long-press gestures: BACK clears the screen, SELECT enters OLED blackout (radio stays live), SELECT+BACK tears down; any input wakes from blackout.
 - [x] Round-trip a 21-glyph message under 10% induced loss; bound retransmits with ACK-based recovery.
 
 ### Crypto — layered from the primitive up

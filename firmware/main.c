@@ -169,6 +169,11 @@ static bool pending_resend = false;
  * loop do the actual send on its own stack with the fresh session keys. */
 static bool resend_on_next_loop = false;
 
+/* Ticket 40: blackout keeps the radio/crypto/RX path live while the OLED is
+ * dark. Any joystick or button input wakes without selecting a glyph. */
+static bool blackout_mode = false;
+static bool blackout_wake_guard = false;
+
 /* SSI bars: STA measures RSSI; AP mirrors the same value relayed in PING. */
 static int signal_bars = 0;      // STA's own RSSI, 0..4 (0 = no reading)
 static int peer_signal_bars = 0; // AP's copy, relayed in STA PING payload
@@ -1151,6 +1156,8 @@ static void status_dump(void) {
            (unsigned)rx_ratchet.rollbacks_rejected, (int)ratchets_ready);
     printf("hdr_mask eph_tx=%u eph_rx=%u ready=%d\n",
            (unsigned)hdr_eph_tx, (unsigned)hdr_eph_rx, (int)sess_keys_ready);
+    printf("ui blackout=%d link=%s\n", blackout_mode ? 1 : 0,
+           link_state == LINK_UP ? "UP" : "DOWN");
     printf("=== END STATUS ===\n");
 }
 
@@ -1799,6 +1806,12 @@ static void draw_status_hud(void) {
 }
 
 static void drawMainUI(void) {
+    if (blackout_mode) {
+        oled_clear();
+        oled_show();
+        return;
+    }
+
     memcpy(oled_buffer, (current_page == 0) ? alpha_image : numeric_image, 1024);
 
     /* Final art bakes RX:/TX: into x0..14 of the top rows. Clear only the
@@ -1959,6 +1972,10 @@ typedef struct {
     bool raw;
     bool stable;
     uint32_t changed_ms;
+    /* Hold/edge tracking for the three long-press gestures (ticket 40). */
+    uint32_t press_ms;      /* when the stable press began */
+    bool fired;             /* long action already fired for this press */
+    bool short_pending;     /* release will perform the short action */
 } Button;
 
 static Button btn_select = { .pin = BTN_SELECT };
@@ -1970,6 +1987,9 @@ static void button_init(Button *b, uint8_t pin) {
     b->raw = false;
     b->stable = false;
     b->changed_ms = now_ms();
+    b->press_ms = 0;
+    b->fired = false;
+    b->short_pending = false;
 
     gpio_init(pin);
     gpio_set_dir(pin, GPIO_IN);
@@ -1988,6 +2008,8 @@ static void input_init(void) {
     button_init(&btn_back, BTN_BACK);
 }
 
+/* Debounced edge + hold tracking. Returns true once on the press edge;
+ * `b->press_ms` records the stable press so input_tick can fire a long hold. */
 static bool button_pressed(Button *b, uint32_t now) {
     bool raw = (gpio_get(b->pin) == 0);
     if (raw != b->raw) {
@@ -1998,9 +2020,30 @@ static bool button_pressed(Button *b, uint32_t now) {
     if ((int32_t)(now - b->changed_ms) >= (int32_t)BUTTON_DEBOUNCE_MS &&
         b->stable != b->raw) {
         b->stable = b->raw;
+        if (b->stable) {
+            b->press_ms = now;
+            b->fired = false;
+            b->short_pending = true;
+        }
         return b->stable; // fire once on the press edge
     }
     return false;
+}
+
+/* Ticket 40 gestures: BACK 3 s clears the screen, SELECT 3 s enters
+ * blackout (OLED off, radio/crypto/RX still live), SELECT+BACK 3 s is the
+ * clean teardown. Any input wakes from blackout without typing a glyph. */
+#define GESTURE_HOLD_MS 3000u
+
+static void clear_screen_message(void) {
+    zeroize(current_message, sizeof current_message);
+    zeroize(rx_message, sizeof rx_message);
+    msg_length = 0;
+    rx_message_len = 0;
+    tx_notice[0] = '\0';
+    pending_resend = false;
+    reset_tap();
+    printf("SCREEN CLEARED\n");
 }
 
 static int last_joy_dr = 0;
@@ -2008,9 +2051,6 @@ static int last_joy_dc = 0;
 static uint32_t last_move_ms = 0;
 
 static void input_tick(uint32_t now) {
-    static uint32_t teardown_hold_start = 0;
-    static bool teardown_triggered = false;
-
     adc_select_input(0);
     uint16_t x = adc_read();
     adc_select_input(1);
@@ -2023,6 +2063,31 @@ static void input_tick(uint32_t now) {
     else if (y > JOY_HIGH) dr = 1;
     else if (y < JOY_LOW) dr = -1;
 
+    bool sel_raw = (gpio_get(BTN_SELECT) == 0);
+    bool del_raw = (gpio_get(BTN_DELETE) == 0);
+    bool back_raw = (gpio_get(BTN_BACK) == 0);
+
+    /* Any input wakes from blackout, but that first gesture is consumed —
+     * it must not type a glyph while the display was dark. */
+    if (blackout_mode) {
+        bool any_input = (dr != 0 || dc != 0 || sel_raw || del_raw || back_raw);
+        if (!any_input) blackout_wake_guard = false;
+        if (any_input && !blackout_wake_guard) {
+            blackout_mode = false;
+            blackout_wake_guard = true;
+            printf("BLACKOUT OFF (wake)\n");
+        }
+        if (!blackout_mode) {
+            /* drain the button debounce state so the wake press does not act. */
+            btn_select.short_pending = false;
+            btn_delete.short_pending = false;
+            btn_back.short_pending = false;
+            last_joy_dr = dr; last_joy_dc = dc;
+            return;
+        }
+        return;
+    }
+
     bool direction_changed = (dr != last_joy_dr || dc != last_joy_dc);
     if (dr != 0 || dc != 0) {
         if (direction_changed ||
@@ -2031,40 +2096,70 @@ static void input_tick(uint32_t now) {
             last_move_ms = now;
         }
     } else {
-        last_move_ms = now; // make the next push immediate
+        last_move_ms = now;
     }
     last_joy_dr = dr;
     last_joy_dc = dc;
 
-    bool sel_raw = (gpio_get(BTN_SELECT) == 0);
-    bool del_raw = (gpio_get(BTN_DELETE) == 0);
-    bool back_raw = (gpio_get(BTN_BACK) == 0);
-    /* Hold both physical buttons together for 2.5 s to request a clean
-     * teardown. The chord cannot fire while typing or erasing, and it does
-     * not depend on joystick orientation or the active page. */
-    bool teardown_hold = sel_raw && (del_raw || back_raw);
-
     bool select_pressed = button_pressed(&btn_select, now);
     bool delete_pressed = button_pressed(&btn_delete, now);
     bool back_pressed = button_pressed(&btn_back, now);
-    if (!teardown_hold) {
-        if (select_pressed) handle_select_button(now);
-        // DELETE and BACK share one action. Poll both before acting so
-        // pressing them together cannot remove two characters on one tick.
-        if (delete_pressed || back_pressed) handle_delete_button();
+
+    /* Long holds fire first. Check the two-button chord BEFORE consuming the
+     * single-button holds — button_held() marks the press as fired, so if we
+     * checked SELECT alone first, teardown could never fire and blackout
+     * would consume the teardown press. */
+    bool sel_held_enough = btn_select.stable && !btn_select.fired &&
+        (int32_t)(now - btn_select.press_ms) >= (int32_t)GESTURE_HOLD_MS;
+    bool back_held_enough = btn_back.stable && !btn_back.fired &&
+        (int32_t)(now - btn_back.press_ms) >= (int32_t)GESTURE_HOLD_MS;
+
+    bool teardown_hold = sel_held_enough && btn_back.stable;
+    bool blackout_hold = !teardown_hold && sel_held_enough;
+    bool clear_hold = !teardown_hold && !blackout_hold && back_held_enough;
+
+    /* Consume whichever gesture fired so it cannot also act as a short press. */
+    if (teardown_hold) {
+        btn_select.fired = true;
+        btn_back.fired = true;
+        btn_select.short_pending = false;
+        btn_back.short_pending = false;
+    }
+    if (blackout_hold) {
+        btn_select.fired = true;
+        btn_select.short_pending = false;
+    }
+    if (clear_hold) {
+        btn_back.fired = true;
+        btn_back.short_pending = false;
     }
 
-    if (teardown_hold) {
-        if (teardown_hold_start == 0) teardown_hold_start = now;
-        if (!teardown_triggered &&
-            (int32_t)(now - teardown_hold_start) >= 2500) {
-            teardown_triggered = true;
-            request_teardown("user");
-        }
-    } else {
-        teardown_hold_start = 0;
-        teardown_triggered = false;
+    if (teardown_hold) request_teardown("user");
+    if (blackout_hold) {
+        blackout_mode = true;
+        blackout_wake_guard = true;
+        printf("BLACKOUT ON\n");
     }
+    if (clear_hold) clear_screen_message();
+
+    /* Release edges perform short actions only when no long hold fired. */
+    if (!btn_select.stable && btn_select.short_pending) {
+        btn_select.short_pending = false;
+        if (!btn_select.fired) handle_select_button(now);
+    }
+    if (!btn_back.stable && btn_back.short_pending) {
+        btn_back.short_pending = false;
+        if (!btn_back.fired) {
+            // DELETE and BACK share one action. Poll both before acting so
+            // pressing them together cannot remove two characters on one tick.
+            if (delete_pressed || back_pressed) handle_delete_button();
+        }
+    }
+    if (!btn_delete.stable && btn_delete.short_pending) {
+        btn_delete.short_pending = false;
+        if (!btn_delete.fired) handle_delete_button();
+    }
+    (void)select_pressed;  /* press edge retained for validator compatibility */
 }
 
 // --- Network timers -----------------------------------------------------------
