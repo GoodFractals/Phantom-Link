@@ -7,6 +7,12 @@ Phantom Link is a standalone, encrypted, bidirectional wireless communication de
 
 Built on the public Pico SDK interfaces over a proprietary Wi-Fi firmware blob, every security property lives in our own protocol layer above it. Messages are encrypted, framed, sent over UDP, decrypted, and rendered on standalone OLED hardware.
 
+## Homage to StegoFrameOrder
+
+Phantom Link was inspired by [StegoFrameOrder](https://pmc.ncbi.nlm.nih.gov/articles/PMC8471875/) (Sawicki et al., 2021), which hides data in the **order of 802.11 MAC frames** using non-deterministic MAC behaviour. That requires monitor mode and raw frame injection — the CYW43439 firmware blob exposes neither, so the original mechanism is impossible on this hardware.
+
+We pay homage to it one layer up: an **application-layer telemetry channel** where four small UDP datagrams carry one nibble by their arrival permutation, repeated three times with a CRC8 per burst. A failed burst degrades gracefully — it is logged as `SFO degraded` and never blocks or reorders a user message. This is a deliberate, documented translation of the idea to a platform that cannot touch the MAC layer.
+
 ## Architecture
 
 The system operates without a standard Wi-Fi router. The Receiver (RX) acts as a private Access Point, and the Transmitter (TX) connects as a client via a forced static IP to bypass DHCP timing constraints. 
@@ -116,4 +122,4 @@ Once the link is established, the TX packages plaintext into a framed datagram, 
 - [ ] Record one uncut demo video outdoors: boot, link, encrypted send both ways, tamper, SFO stats.
 - [ ] Publish: README, protocol note, claims ledger, and release notes match the shipped hashes.
 
-**Scope note:** the SFO channel is application-layer telemetry, not MAC-layer steganography. No covertness is claimed. Antenna traces and OTP hardening are deliberately out of scope — modifying the certified module or burning irreversible OTP would trade real reliability for a marginal gain.
+**Scope note:** true MAC-layer StegoFrameOrder is not claimed — the CYW43439 exposes only normal STA/AP interfaces, so this is a respectful application-layer homage, not the original technique. The SFO channel carries telemetry only; it never gates message delivery. Antenna traces and OTP hardening are deliberately out of scope — modifying the certified module or burning irreversible OTP would trade real reliability for a marginal gain.
