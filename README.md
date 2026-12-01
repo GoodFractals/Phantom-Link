@@ -9,7 +9,7 @@ Built on the public Pico SDK interfaces over a proprietary Wi-Fi firmware blob, 
 
 ## Homage to StegoFrameOrder
 
-Phantom Link was inspired by [StegoFrameOrder](https://pmc.ncbi.nlm.nih.gov/articles/PMC8471875/) (Sawicki et al., 2021), which hides data in the **order of 802.11 MAC frames** using non-deterministic MAC behaviour. That requires monitor mode and raw frame injection — the CYW43439 firmware blob exposes neither, so the original mechanism is impossible on this hardware.
+Phantom Link was inspired by [StegoFrameOrder](https://pmc.ncbi.nlm.nih.gov/articles/PMC8471875/) (Sawicki et al., 2021), which hides data in the **order of 802.11 MAC frames** using non-deterministic MAC behavior. That requires monitor mode and raw frame injection — the CYW43439 firmware blob exposes neither, so the original mechanism is impossible on this hardware.
 
 We pay homage to it one layer up: an **application-layer telemetry channel** where four small UDP datagrams carry one nibble by their arrival permutation, repeated three times with a CRC8 per burst. A failed burst degrades gracefully — it is logged as `SFO degraded` and never blocks or reorders a user message. This is a deliberate, documented translation of the idea to a platform that cannot touch the MAC layer.
 
