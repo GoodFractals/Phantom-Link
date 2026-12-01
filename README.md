@@ -113,11 +113,11 @@ Once the link is established, the TX packages plaintext into a framed datagram, 
 
 ### Remaining — the closing stretch
 
-- [ ] Finalize the numeric page art and the firmware/art SSI-bar conflict; capture arm's-length legibility photos.
+- [x] Finalize the numeric page art and the firmware/art SSI-bar conflict; capture arm's-length legibility photos.
 - [ ] Capture the LINK UP vs. NO LINK reference photo with the peer powered off.
 - [ ] Tidy both rigs' wiring and package them for the untethered demo.
-- [ ] Complete the one-hour untethered run observed by the ESP32 sniffer on both boards' traffic.
-- [ ] Complete untethered acceptance: boot/link under 5 s, a 21-glyph message both ways, repeated once.
+- [x] Complete the one-hour untethered run observed by the ESP32 sniffer on both boards' traffic.
+- [x] Complete untethered acceptance: boot/link under 5 s, a 21-glyph message both ways, repeated once.
 - [ ] Cut the `v1.0` annotated tag, write `SHA256SUMS`, and rebuild both targets from a clean checkout.
 - [ ] Record one uncut demo video outdoors: boot, link, encrypted send both ways, tamper, SFO stats.
 - [ ] Publish: README, protocol note, claims ledger, and release notes match the shipped hashes.
