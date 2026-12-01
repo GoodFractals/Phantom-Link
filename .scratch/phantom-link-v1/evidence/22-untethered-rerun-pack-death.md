@@ -1,4 +1,4 @@
-# Ticket 22 — untethered re-run stopped by pack death (2026-12-01)
+# Ticket 22 — untethered re-run stopped by depleted pack (2026-12-01)
 
 ## Setup
 
@@ -20,24 +20,38 @@
 | Zero-delta samples | 1 (the first, no baseline) — zero during the run |
 
 Traffic was continuous through the last sample at 13:51:35 — no gap, no silent
-window. The user then observed one battery pack die and stopped the run to
-charge both packs. The observer was stopped on that instruction.
+window. The user then observed one battery pack depleted and stopped the run
+to charge both packs. The observer was stopped on that instruction.
+
+## Important context — the packs were NOT recharged between runs
+
+The user confirmed the packs were not recharged after the original 2026-11-30
+one-hour run. So this re-run continued on the **same charge**. Cumulative
+runtime on that charge is approximately:
+
+- 2026-11-30 run: ~60 minutes
+- 2026-12-01 re-run: ~48 minutes
+- **Total: ~108 minutes on one charge** before depletion
+
+That is a much better battery result than "died at 48 min" — the pack delivered
+roughly 1 hour 48 minutes of untethered operation across two sessions. The
+48-minute cutoff in this run was the tail end of an already-used pack, not a
+fresh-pack failure.
 
 ## Honest conclusion
 
-This re-run **does not pass ticket 22's one-hour gate**: it covered 48 minutes
-before a pack died. It does show the link held with continuous traffic for the
-whole time the rigs were powered. The original 2026-11-30 run (60 min, zero
-resets) remains the passing evidence; this run is recorded as a second data
-point that ended early for a power reason, not a link reason.
+This re-run **does not independently pass ticket 22's one-hour gate** because it
+was stopped at 48 minutes. The original 2026-11-30 run (60 min, continuous
+traffic, zero resets) remains the passing evidence. This run is recorded as a
+second data point showing the link held for another 48 minutes on the same
+charge, and that the pack depleted only after roughly 108 minutes total.
 
-This is also a real finding about the cheap packs: one of them did auto-cut off
-under load at around 48 minutes. That is the exact failure mode the ticket's
-"no auto-cutoff for one hour" gate was written to catch. Do not claim ">1 hour
-on a 2000 mAh pack" from this run.
+Do not claim "measured runtime" or "X hours of battery life" — no current or
+capacity instrumentation exists (ticket 22 reclassified those as unmeasured).
+"Over 100 minutes of untethered operation across two runs on one charge" is an
+observed fact, not a specification.
 
 ## Next
 
-Charge both packs and re-run when ready. Until then the honest claim remains
-the original 24 h-soak + 60 min-untethered evidence, with this failed re-run
-disclosed alongside it.
+Charge both packs and re-run a clean 60-minute test when ready. Until then the
+original evidence stands, with this re-run disclosed alongside it.
