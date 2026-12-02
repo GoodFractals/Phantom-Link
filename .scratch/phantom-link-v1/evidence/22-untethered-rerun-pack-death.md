@@ -31,12 +31,17 @@ runtime on that charge is approximately:
 
 - 2026-11-30 run: ~60 minutes
 - 2026-12-01 re-run: ~48 minutes
-- **Total: ~108 minutes on one charge** before depletion
+- **Total: ~108 minutes on one charge** before output stopped
 
-That is a much better battery result than "died at 48 min" — the pack delivered
-roughly 1 hour 48 minutes of untethered operation across two sessions. The
-48-minute cutoff in this run was the tail end of an already-used pack, not a
-fresh-pack failure.
+That is a much better result than "died at 48 min" — the pack powered roughly
+1 hour 48 minutes of untethered operation across two sessions. The 48-minute
+stop was on an already-used pack, not a fresh-pack failure.
+
+**Cause not established.** Two possibilities: (1) the pack was genuinely
+depleted, or (2) it auto-cut off at low load — cheap power banks often shut
+their output down below a current threshold, and OLED blanking lowers draw.
+The user noted a phone-charge test would distinguish them; it was not run.
+Do not claim "depleted" as fact.
 
 ## Honest conclusion
 
@@ -44,7 +49,8 @@ This re-run **does not independently pass ticket 22's one-hour gate** because it
 was stopped at 48 minutes. The original 2026-11-30 run (60 min, continuous
 traffic, zero resets) remains the passing evidence. This run is recorded as a
 second data point showing the link held for another 48 minutes on the same
-charge, and that the pack depleted only after roughly 108 minutes total.
+charge, and that output stopped only after roughly 108 minutes total —
+depletion vs low-load auto-cutoff not distinguished (see above).
 
 Do not claim "measured runtime" or "X hours of battery life" — no current or
 capacity instrumentation exists (ticket 22 reclassified those as unmeasured).
