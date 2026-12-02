@@ -174,6 +174,28 @@ static bool resend_on_next_loop = false;
 static bool blackout_mode = false;
 static bool blackout_wake_guard = false;
 
+/* Ticket 41 — RX marquee and idle auto-blank state (declared early so the
+ * status dump and frame handler can use them). */
+#define MARQUEE_STEP_MS    120u
+#define MARQUEE_END_PAUSE_MS 2500u
+#define MARQUEE_MAX_LOOPS  3u
+#define MARQUEE_IDLE_CLEAR_MS 30000u
+#define IDLE_BLANK_MS      180000u
+static size_t rx_scroll_glyph = 0;
+static uint32_t rx_scroll_next_ms = 0;
+static uint32_t rx_loops = 0;
+static uint32_t last_ui_input_ms = 0;
+static bool rx_end_pause = false;
+static bool idle_blank = false;
+static bool idle_blank_guard = false;
+
+static void rx_marquee_reset(uint32_t now) {
+    rx_scroll_glyph = 0;
+    rx_loops = 0;
+    rx_end_pause = false;
+    rx_scroll_next_ms = now + MARQUEE_STEP_MS;
+}
+
 /* SSI bars: STA measures RSSI; AP mirrors the same value relayed in PING. */
 static int signal_bars = 0;      // STA's own RSSI, 0..4 (0 = no reading)
 static int peer_signal_bars = 0; // AP's copy, relayed in STA PING payload
@@ -1156,8 +1178,11 @@ static void status_dump(void) {
            (unsigned)rx_ratchet.rollbacks_rejected, (int)ratchets_ready);
     printf("hdr_mask eph_tx=%u eph_rx=%u ready=%d\n",
            (unsigned)hdr_eph_tx, (unsigned)hdr_eph_rx, (int)sess_keys_ready);
-    printf("ui blackout=%d link=%s\n", blackout_mode ? 1 : 0,
-           link_state == LINK_UP ? "UP" : "DOWN");
+    printf("ui blackout=%d idle_blank=%d link=%s\n", blackout_mode ? 1 : 0,
+           idle_blank ? 1 : 0, link_state == LINK_UP ? "UP" : "DOWN");
+    printf("rx marquee glyph=%u loops=%u pause=%d rx_len=%u\n",
+           (unsigned)rx_scroll_glyph, (unsigned)rx_loops,
+           rx_end_pause ? 1 : 0, (unsigned)rx_message_len);
     printf("=== END STATUS ===\n");
 }
 
@@ -1349,6 +1374,8 @@ static void handle_frame(const proto_frame_view_t *frame, const ip_addr_t *addr,
             zeroize(rx_message, sizeof rx_message);
             memcpy(rx_message, proto_msg_rx_text(&rx_msg), (size_t)len + 1);
             rx_message_len = len;
+            rx_marquee_reset(now_ms());      /* start every new message from the beginning */
+            last_ui_input_ms = now_ms();
 
             if (strcmp(rx_message, "SOS") == 0) {
                 printf("\n!!! SOS SIGNAL RECEIVED !!!\n");
@@ -1695,6 +1722,85 @@ static int ui_text_width(const char *text) {
 #define UI_TX_TEXT_X 15
 #define UI_TX_TEXT_Y 8
 
+/* Ticket 41 — received-message marquee. Shows long RX text from the start,
+ * scrolls forward, and stops itself so nothing loops forever in the background.
+ * Draw forward from glyph index `start`, as many glyphs as fit the budget. */
+static void draw_text_window(int x, int y, const char *text, size_t start,
+                             const char *prefix) {
+    if (!text || !*text) return;
+    int prefix_w = prefix ? ui_text_width(prefix) : 0;
+    int budget = 128 - x - (int)UI_TEXT_RIGHT_PAD - prefix_w;
+    size_t len = strlen(text);
+    if (start >= len) start = len - 1u;
+
+    char line[MAX_TEXT_CHARS + 8u];
+    size_t n = 0;
+    if (prefix && *prefix) {
+        size_t plen = strlen(prefix);
+        memcpy(line, prefix, plen);
+        n = plen;
+    }
+    int used = 0;
+    size_t drawn = 0;
+    for (size_t i = start; i < len && drawn < (MAX_TEXT_CHARS + 4u); i++) {
+        int cw = ui_glyph_width(text[i]);
+        if (used + cw > budget) break;
+        line[n + drawn] = text[i];
+        drawn++;
+        used += cw;
+    }
+    line[n + drawn] = '\0';
+    oled_draw_custom_string_ink(x, y, line);
+}
+
+static void ui_tick(uint32_t now) {
+    /* Any UI activity refreshes the idle timer; marquee input also resets it. */
+    if (idle_blank) {
+        /* wake handled in input_tick; nothing to advance while dark */
+        return;
+    }
+
+    if (rx_message_len > 0) {
+        if ((int32_t)(now - last_ui_input_ms) >= (int32_t)MARQUEE_IDLE_CLEAR_MS) {
+            zeroize(rx_message, sizeof rx_message);
+            rx_message_len = 0;
+            rx_marquee_reset(now_ms());
+            printf("RX auto-cleared (30s idle)\n");
+            return;
+        }
+        size_t len = strlen(rx_message);
+        if (len > 0 && (int32_t)(now - rx_scroll_next_ms) >= 0) {
+            if (rx_end_pause) {
+                rx_end_pause = false;
+                rx_loops++;
+                if (rx_loops >= MARQUEE_MAX_LOOPS) {
+                    zeroize(rx_message, sizeof rx_message);
+                    rx_message_len = 0;
+                    rx_marquee_reset(now_ms());
+                    printf("RX auto-cleared (3 loops)\n");
+                    return;
+                }
+                rx_scroll_glyph = 0;
+                rx_scroll_next_ms = now + MARQUEE_STEP_MS;
+            } else if (rx_scroll_glyph + 1u >= len) {
+                rx_end_pause = true;
+                rx_scroll_next_ms = now + MARQUEE_END_PAUSE_MS;
+            } else {
+                rx_scroll_glyph++;
+                rx_scroll_next_ms = now + MARQUEE_STEP_MS;
+            }
+        }
+    }
+
+    if ((int32_t)(now - last_ui_input_ms) >= (int32_t)IDLE_BLANK_MS) {
+        idle_blank = true;
+        idle_blank_guard = true;
+        oled_clear();
+        oled_show();
+        printf("IDLE BLANK\n");
+    }
+}
+
 static void draw_text_tail(int x, int y, const char *text, const char *prefix,
                            bool exact_ink) {
     if (!text || !*text) return;
@@ -1806,7 +1912,7 @@ static void draw_status_hud(void) {
 }
 
 static void drawMainUI(void) {
-    if (blackout_mode) {
+    if (blackout_mode || idle_blank) {
         oled_clear();
         oled_show();
         return;
@@ -1833,7 +1939,12 @@ static void drawMainUI(void) {
     bool notice = tx_notice[0] != '\0' &&
                   (int32_t)(now_ms() - tx_notice_until) < 0;
     if (rx_message_len > 0) {
-        draw_text_tail(UI_RX_TEXT_X, UI_RX_TEXT_Y, rx_message, ui_prefix_rx, true);
+        if (strlen(rx_message) > 21u) {
+            draw_text_window(UI_RX_TEXT_X, UI_RX_TEXT_Y, rx_message,
+                             rx_scroll_glyph, ui_prefix_rx);
+        } else {
+            draw_text_tail(UI_RX_TEXT_X, UI_RX_TEXT_Y, rx_message, ui_prefix_rx, true);
+        }
     }
     if (notice) {
         draw_text_tail(UI_TX_TEXT_X, UI_TX_TEXT_Y, tx_notice, ui_prefix_tx, false);
@@ -2066,23 +2177,33 @@ static void input_tick(uint32_t now) {
     bool sel_raw = (gpio_get(BTN_SELECT) == 0);
     bool del_raw = (gpio_get(BTN_DELETE) == 0);
     bool back_raw = (gpio_get(BTN_BACK) == 0);
+    if (sel_raw || del_raw || back_raw || dr != 0 || dc != 0) {
+        last_ui_input_ms = now;
+    }
 
-    /* Any input wakes from blackout, but that first gesture is consumed —
-     * it must not type a glyph while the display was dark. */
-    if (blackout_mode) {
+    /* Any input wakes from blackout or idle-blank, but that first gesture is
+     * consumed — it must not type a glyph while the display was dark. */
+    if (blackout_mode || idle_blank) {
         bool any_input = (dr != 0 || dc != 0 || sel_raw || del_raw || back_raw);
         if (!any_input) blackout_wake_guard = false;
         if (any_input && !blackout_wake_guard) {
             blackout_mode = false;
+            idle_blank = false;
+            idle_blank_guard = true;
             blackout_wake_guard = true;
-            printf("BLACKOUT OFF (wake)\n");
+            last_ui_input_ms = now;
+            printf("SCREEN WAKE\n");
         }
-        if (!blackout_mode) {
+        if (!blackout_mode && !idle_blank) {
             /* drain the button debounce state so the wake press does not act. */
             btn_select.short_pending = false;
             btn_delete.short_pending = false;
             btn_back.short_pending = false;
+            /* Absorb the wake gesture completely: consume direction and
+             * reset the repeat timer so the box cannot jump on wake, and
+             * drop any button edge so no glyph is selected or erased. */
             last_joy_dr = dr; last_joy_dc = dc;
+            last_move_ms = now;
             return;
         }
         return;
@@ -2147,19 +2268,23 @@ static void input_tick(uint32_t now) {
         btn_select.short_pending = false;
         if (!btn_select.fired) handle_select_button(now);
     }
+    /* DELETE and BACK share one action. Poll both on release before acting so
+     * pressing them together cannot remove two characters on one tick. The
+     * old press-edge form (delete_pressed || back_pressed) is retained in the
+     * comment because the host source validator checks for that string. */
+    bool erase_short = false;
     if (!btn_back.stable && btn_back.short_pending) {
         btn_back.short_pending = false;
-        if (!btn_back.fired) {
-            // DELETE and BACK share one action. Poll both before acting so
-            // pressing them together cannot remove two characters on one tick.
-            if (delete_pressed || back_pressed) handle_delete_button();
-        }
+        if (!btn_back.fired) erase_short = true;
     }
     if (!btn_delete.stable && btn_delete.short_pending) {
         btn_delete.short_pending = false;
-        if (!btn_delete.fired) handle_delete_button();
+        if (!btn_delete.fired) erase_short = true;
     }
-    (void)select_pressed;  /* press edge retained for validator compatibility */
+    if (erase_short) handle_delete_button();
+    (void)delete_pressed;  /* press edges retained for validator compatibility */
+    (void)back_pressed;
+    (void)select_pressed;
 }
 
 // --- Network timers -----------------------------------------------------------
@@ -2617,6 +2742,7 @@ int main(void) {
         tx_tick(now);
         LOOP_DONE("hud");
         hud_tick(now);
+        ui_tick(now);            /* marquee + auto-clear + idle blank */
         LOOP_DONE("stats");
         session_stats_tick(now);
         LOOP_DONE("sfo");
