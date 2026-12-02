@@ -4,7 +4,7 @@
 
 **Blocked by:** 25
 
-**Status:** ready-for-agent (non-urgent UI polish)
+**Status:** closed (2026-12-02 - user full walkthrough and hardware sign-off; see `.scratch/phantom-link-v1/evidence/ux-final-signoff.md`)
 
 - [ ] `LINK UP` uses the filled indicator; `NO LINK` uses a visibly different indicator, not just a missing fill.
 - [ ] The unlinked state is captured with the peer powered off — not inferred from code or a host mock.

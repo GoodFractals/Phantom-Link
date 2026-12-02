@@ -4,7 +4,7 @@
 
 **Blocked by:** 25
 
-**Status:** ready-for-human
+**Status:** closed (2026-12-02 - user full walkthrough and hardware sign-off; see `.scratch/phantom-link-v1/evidence/ux-final-signoff.md`)
 
 - [ ] Photographs of both pages at arm's length are readable.
 - [ ] Both pages share one label weight and punctuation style.

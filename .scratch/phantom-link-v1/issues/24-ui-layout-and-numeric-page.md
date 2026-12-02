@@ -4,7 +4,7 @@
 
 **Blocked by:** 23
 
-**Status:** ready-for-agent
+**Status:** closed (2026-12-02 - user full walkthrough and hardware sign-off; see `.scratch/phantom-link-v1/evidence/ux-final-signoff.md`)
 
 - [ ] Drawing code contains no magic coordinates; every rect is named.
 - [ ] `IN RANGE?`, `SOS`, and the signal dot are gone, with their dead handlers removed.

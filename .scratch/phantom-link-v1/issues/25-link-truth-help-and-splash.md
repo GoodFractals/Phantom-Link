@@ -4,7 +4,7 @@
 
 **Blocked by:** 24
 
-**Status:** ready-for-agent
+**Status:** closed (2026-12-02 - user full walkthrough and hardware sign-off; see `.scratch/phantom-link-v1/evidence/ux-final-signoff.md`)
 
 - [ ] `LINK` and `NO LINK` reflect the real session state.
 - [ ] A lock glyph appears only when key confirmation succeeded.
