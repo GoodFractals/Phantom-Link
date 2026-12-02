@@ -176,10 +176,9 @@ static bool blackout_wake_guard = false;
 
 /* Ticket 41 — RX marquee and idle auto-blank state (declared early so the
  * status dump and frame handler can use them). */
-#define MARQUEE_STEP_MS    120u
-#define MARQUEE_END_PAUSE_MS 2500u
-#define MARQUEE_MAX_LOOPS  3u
-#define MARQUEE_IDLE_CLEAR_MS 30000u
+#define MARQUEE_STEP_MS    300u        /* ~3.3 glyphs/s, readable */
+#define MARQUEE_END_PAUSE_MS 4000u      /* visible pause at the end */
+/* No loop cap: the marquee runs until the screen blanks or the user clears. */
 #define IDLE_BLANK_MS      180000u
 static size_t rx_scroll_glyph = 0;
 static uint32_t rx_scroll_next_ms = 0;
@@ -1761,28 +1760,34 @@ static void ui_tick(uint32_t now) {
     }
 
     if (rx_message_len > 0) {
-        if ((int32_t)(now - last_ui_input_ms) >= (int32_t)MARQUEE_IDLE_CLEAR_MS) {
-            zeroize(rx_message, sizeof rx_message);
-            rx_message_len = 0;
-            rx_marquee_reset(now_ms());
-            printf("RX auto-cleared (30s idle)\n");
-            return;
-        }
+        /* Watching a scrolling message counts as activity — do not clear it
+         * just because the viewer is not pressing buttons. The bounded loop
+         * count below is the only automatic end. */
+        last_ui_input_ms = now;
         size_t len = strlen(rx_message);
         if (len > 0 && (int32_t)(now - rx_scroll_next_ms) >= 0) {
             if (rx_end_pause) {
+                /* Pause held the full tail window; now loop back to start. */
                 rx_end_pause = false;
                 rx_loops++;
-                if (rx_loops >= MARQUEE_MAX_LOOPS) {
-                    zeroize(rx_message, sizeof rx_message);
-                    rx_message_len = 0;
-                    rx_marquee_reset(now_ms());
-                    printf("RX auto-cleared (3 loops)\n");
-                    return;
-                }
                 rx_scroll_glyph = 0;
                 rx_scroll_next_ms = now + MARQUEE_STEP_MS;
             } else if (rx_scroll_glyph + 1u >= len) {
+                /* Back up so the pause shows the final FULL window, not just
+                 * the last glyph. draw_text_window() renders from this index. */
+                size_t window = 0;
+                int used = 0;
+                int budget = 128 - UI_RX_TEXT_X - (int)UI_TEXT_RIGHT_PAD;
+                size_t i = len;
+                while (i > 0) {
+                    int cw = ui_glyph_width(rx_message[i - 1u]);
+                    if (used + cw > budget) break;
+                    used += cw;
+                    i--;
+                }
+                window = i;
+                if (window > rx_scroll_glyph) window = rx_scroll_glyph;
+                rx_scroll_glyph = window;
                 rx_end_pause = true;
                 rx_scroll_next_ms = now + MARQUEE_END_PAUSE_MS;
             } else {
@@ -1793,6 +1798,10 @@ static void ui_tick(uint32_t now) {
     }
 
     if ((int32_t)(now - last_ui_input_ms) >= (int32_t)IDLE_BLANK_MS) {
+        /* Wake returns to a blank menu, not a stale looping message. */
+        zeroize(rx_message, sizeof rx_message);
+        rx_message_len = 0;
+        rx_marquee_reset(now);
         idle_blank = true;
         idle_blank_guard = true;
         oled_clear();

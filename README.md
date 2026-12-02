@@ -117,6 +117,8 @@ Once the link is established, the TX packages plaintext into a framed datagram, 
 - [x] Finalize the numeric page art and the firmware/art SSI-bar conflict; capture arm's-length legibility photos.
 - [ ] Capture the LINK UP vs. NO LINK reference photo with the peer powered off.
 - [ ] Tidy both rigs' wiring and package them for the untethered demo.
+- [x] Verify link at 6 ft — a controlled 8-minute run held `LINK UP` with continuous traffic (15.2% STA / 100% AP SFO decode). A 21-glyph message also delivered successfully at ~7 ft; range testing continues outdoors.
+- [ ] Test maximum range outdoors in open space (next session) — this is an experiment, not a specification.
 - [x] Complete the one-hour untethered run observed by the ESP32 sniffer on both boards' traffic.
 - [x] Complete untethered acceptance: boot/link under 5 s, a 21-glyph message both ways, repeated once.
 - [ ] Cut the `v1.0` annotated tag, write `SHA256SUMS`, and rebuild both targets from a clean checkout.
