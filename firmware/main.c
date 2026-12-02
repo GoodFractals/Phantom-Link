@@ -177,22 +177,22 @@ static bool blackout_wake_guard = false;
 /* Ticket 41 — RX marquee and idle auto-blank state (declared early so the
  * status dump and frame handler can use them). */
 #define MARQUEE_STEP_MS    300u        /* ~3.3 glyphs/s, readable */
-#define MARQUEE_END_PAUSE_MS 4000u      /* visible pause at the end */
+#define MARQUEE_START_PAUSE_MS 3000u    /* hold first window before scrolling */
 /* No loop cap: the marquee runs until the screen blanks or the user clears. */
 #define IDLE_BLANK_MS      180000u
 static size_t rx_scroll_glyph = 0;
 static uint32_t rx_scroll_next_ms = 0;
 static uint32_t rx_loops = 0;
 static uint32_t last_ui_input_ms = 0;
-static bool rx_end_pause = false;
+static bool rx_start_pause = false;
 static bool idle_blank = false;
 static bool idle_blank_guard = false;
 
 static void rx_marquee_reset(uint32_t now) {
     rx_scroll_glyph = 0;
     rx_loops = 0;
-    rx_end_pause = false;
-    rx_scroll_next_ms = now + MARQUEE_STEP_MS;
+    rx_start_pause = true;                 /* hold the first window 2.5 s */
+    rx_scroll_next_ms = now + MARQUEE_START_PAUSE_MS;
 }
 
 /* SSI bars: STA measures RSSI; AP mirrors the same value relayed in PING. */
@@ -1179,9 +1179,9 @@ static void status_dump(void) {
            (unsigned)hdr_eph_tx, (unsigned)hdr_eph_rx, (int)sess_keys_ready);
     printf("ui blackout=%d idle_blank=%d link=%s\n", blackout_mode ? 1 : 0,
            idle_blank ? 1 : 0, link_state == LINK_UP ? "UP" : "DOWN");
-    printf("rx marquee glyph=%u loops=%u pause=%d rx_len=%u\n",
+    printf("rx marquee glyph=%u loops=%u start_pause=%d rx_len=%u\n",
            (unsigned)rx_scroll_glyph, (unsigned)rx_loops,
-           rx_end_pause ? 1 : 0, (unsigned)rx_message_len);
+           rx_start_pause ? 1 : 0, (unsigned)rx_message_len);
     printf("=== END STATUS ===\n");
 }
 
@@ -1760,36 +1760,23 @@ static void ui_tick(uint32_t now) {
     }
 
     if (rx_message_len > 0) {
-        /* Watching a scrolling message counts as activity — do not clear it
-         * just because the viewer is not pressing buttons. The bounded loop
-         * count below is the only automatic end. */
-        last_ui_input_ms = now;
+        /* Scrolling does NOT count as activity: the 3-minute inactivity timer
+         * must still expire while a message loops, then blank and clear it. */
         size_t len = strlen(rx_message);
         if (len > 0 && (int32_t)(now - rx_scroll_next_ms) >= 0) {
-            if (rx_end_pause) {
-                /* Pause held the full tail window; now loop back to start. */
-                rx_end_pause = false;
-                rx_loops++;
+            if (rx_start_pause) {
+                /* Initial hold is over — begin scrolling from glyph 0. */
+                rx_start_pause = false;
                 rx_scroll_glyph = 0;
                 rx_scroll_next_ms = now + MARQUEE_STEP_MS;
             } else if (rx_scroll_glyph + 1u >= len) {
-                /* Back up so the pause shows the final FULL window, not just
-                 * the last glyph. draw_text_window() renders from this index. */
-                size_t window = 0;
-                int used = 0;
-                int budget = 128 - UI_RX_TEXT_X - (int)UI_TEXT_RIGHT_PAD;
-                size_t i = len;
-                while (i > 0) {
-                    int cw = ui_glyph_width(rx_message[i - 1u]);
-                    if (used + cw > budget) break;
-                    used += cw;
-                    i--;
-                }
-                window = i;
-                if (window > rx_scroll_glyph) window = rx_scroll_glyph;
-                rx_scroll_glyph = window;
-                rx_end_pause = true;
-                rx_scroll_next_ms = now + MARQUEE_END_PAUSE_MS;
+                /* Reached the end: jump straight back to the start and hold
+                 * there. Do NOT show a tail window during the transition —
+                 * that looked like the message resetting to its last part. */
+                rx_loops++;
+                rx_scroll_glyph = 0;
+                rx_start_pause = true;
+                rx_scroll_next_ms = now + MARQUEE_START_PAUSE_MS;
             } else {
                 rx_scroll_glyph++;
                 rx_scroll_next_ms = now + MARQUEE_STEP_MS;
