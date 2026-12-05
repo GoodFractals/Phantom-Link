@@ -102,9 +102,10 @@ static uint32_t watchdog_test_start = 0;
 #define ACK_TIMEOUT_MS 1200
 #define TX_NOTICE_MS 5000
 #define TAP_TIMEOUT_MS 800
-#define JOY_REPEAT_MS 220
 #define JOY_LOW 1000
 #define JOY_HIGH 3000
+#define JOY_HYST 250          /* keep state until the stick moves back this far */
+#define JOY_DEBOUNCE_MS 100   /* direction must hold this long before it moves */
 #define BUTTON_DEBOUNCE_MS 20
 #define MAX_TEXT_CHARS 85   /* 85 glyphs * 3 symbols = 255 = uint8_t pos ceiling */
 #define SESSION_STATS_MS 30000
@@ -1862,25 +1863,28 @@ static void hud_tick(uint32_t now) {
     }
 }
 
-/* SSI bar boxes from the user's pixel art (x,y,w,h), smallest to largest. */
+/* SSI bar boxes from the user's pixel art (x,y,w,h), smallest to largest.
+ * Each region covers every baked pixel of one bar; the blank columns between
+ * them (x103, x107, x112) are the isolation gaps. */
 static const UiRect UI_BAR_REGION[4] = {
-    { 101, 48, 3, 3 },   /* bar 1: x 101..103, y 48..50 */
-    { 105, 44, 3, 7 },   /* bar 2: x 105..107, y 44..50 */
-    { 108, 37, 5, 14 },  /* bar 3: x 108..112, y 37..50 (+1 left/up) */
-    { 113, 30, 7, 21 }   /* bar 4: x 113..119, y 30..50 (+1 left/up) */
+    { 100, 39, 3, 11 },  /* bar 1: x 100..102, y 39..49 */
+    { 104, 37, 3, 13 },  /* bar 2: x 104..106, y 37..49 */
+    { 108, 29, 4, 21 },  /* bar 3: x 108..111, y 29..49 */
+    { 113, 22, 6, 28 }   /* bar 4: x 113..118, y 22..49 */
 };
 
 static void draw_status_hud(void) {
-    /* Show y of 4 baked bars from RSSI (STA) or relay (AP). Copy the baked
-     * pixels of each bar, clear the region, then redraw only active bars. */
+    /* Copy the baked pixels of each bar, clear the region, then redraw only
+     * the bars that are active. No link means every bar region is cleared. */
     int bars = is_ap ? peer_signal_bars : signal_bars;
     if (link_state != LINK_UP) bars = 0;
     if (bars < 0) bars = 0;
     if (bars > 4) bars = 4;
+    uint8_t mask = (uint8_t)((1u << bars) - 1u);
 
     for (int i = 0; i < 4; i++) {
         UiRect r = UI_BAR_REGION[i];
-        uint8_t saved[7 * 21];   /* largest bar: 7 px wide x 21 rows */
+        uint8_t saved[6 * 28];   /* largest bar: 6 px wide x 28 rows */
         uint16_t n = 0;
         for (uint8_t row = 0; row < r.h; row++) {
             for (uint8_t col = 0; col < r.w; col++) {
@@ -1890,7 +1894,7 @@ static void draw_status_hud(void) {
             }
         }
         oled_fill_rect(r.x, r.y, r.w, r.h, false);
-        if (i < bars) {
+        if (mask & (1u << i)) {
             n = 0;
             for (uint8_t row = 0; row < r.h; row++) {
                 for (uint8_t col = 0; col < r.w; col++) {
@@ -2156,6 +2160,9 @@ static void clear_screen_message(void) {
 static int last_joy_dr = 0;
 static int last_joy_dc = 0;
 static uint32_t last_move_ms = 0;
+static int cand_joy_dr = 0;
+static int cand_joy_dc = 0;
+static uint32_t cand_joy_since = 0;
 
 static void input_tick(uint32_t now) {
     adc_select_input(0);
@@ -2165,10 +2172,16 @@ static void input_tick(uint32_t now) {
 
     int dr = 0;
     int dc = 0;
+    /* Hysteresis: once a direction is active, noise around the threshold does
+     * not drop it back to neutral until the stick moves a further JOY_HYST. */
     if (x > JOY_HIGH) dc = -1;       // original wiring: right is left
     else if (x < JOY_LOW) dc = 1;    // original wiring: left is right
+    else if (last_joy_dc == -1 && x > JOY_HIGH - JOY_HYST) dc = -1;
+    else if (last_joy_dc == 1 && x < JOY_LOW + JOY_HYST) dc = 1;
     else if (y > JOY_HIGH) dr = 1;
     else if (y < JOY_LOW) dr = -1;
+    else if (last_joy_dr == 1 && y > JOY_HIGH - JOY_HYST) dr = 1;
+    else if (last_joy_dr == -1 && y < JOY_LOW + JOY_HYST) dr = -1;
 
     bool sel_raw = (gpio_get(BTN_SELECT) == 0);
     bool del_raw = (gpio_get(BTN_DELETE) == 0);
@@ -2199,24 +2212,30 @@ static void input_tick(uint32_t now) {
              * reset the repeat timer so the box cannot jump on wake, and
              * drop any button edge so no glyph is selected or erased. */
             last_joy_dr = dr; last_joy_dc = dc;
+            cand_joy_dr = dr; cand_joy_dc = dc; cand_joy_since = now;
             last_move_ms = now;
             return;
         }
         return;
     }
 
-    bool direction_changed = (dr != last_joy_dr || dc != last_joy_dc);
-    if (dr != 0 || dc != 0) {
-        if (direction_changed ||
-            (int32_t)(now - last_move_ms) >= (int32_t)JOY_REPEAT_MS) {
-            move_cursor(dr, dc);
-            last_move_ms = now;
-        }
-    } else {
+    /* Track a candidate direction and only commit it once it has been stable
+     * for JOY_DEBOUNCE_MS. Returning to neutral commits immediately so the next
+     * flick is ready. One commit = one box move; holding never auto-repeats. */
+    if (dr != cand_joy_dr || dc != cand_joy_dc) {
+        cand_joy_dr = dr;
+        cand_joy_dc = dc;
+        cand_joy_since = now;
+    }
+    bool cand_neutral = (cand_joy_dr == 0 && cand_joy_dc == 0);
+    bool cand_stable = (int32_t)(now - cand_joy_since) >= (int32_t)JOY_DEBOUNCE_MS;
+    if ((cand_joy_dr != last_joy_dr || cand_joy_dc != last_joy_dc) &&
+        (cand_neutral || cand_stable)) {
+        if (!cand_neutral) move_cursor(cand_joy_dr, cand_joy_dc);
+        last_joy_dr = cand_joy_dr;
+        last_joy_dc = cand_joy_dc;
         last_move_ms = now;
     }
-    last_joy_dr = dr;
-    last_joy_dc = dc;
 
     bool select_pressed = button_pressed(&btn_select, now);
     bool delete_pressed = button_pressed(&btn_delete, now);

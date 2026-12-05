@@ -125,6 +125,25 @@ static int font_index_for_char(char c) {
     }
 }
 
+/* Exception for the numeric page's quote key: exactly two vertical pixels in
+ * one column, matching the user's pixel art. Font table and codec unchanged. */
+static const uint8_t QUOTE_TICK_GLYPH[1] = {0x0C};
+
+static void oled_blit_glyph_cols(int x, int page, int shift,
+                                 const uint8_t *cols, int width) {
+    for (int col = 0; col < width; col++) {
+        int sx = x + col;
+        if (sx < 0 || sx >= 128) continue;
+        uint16_t bits = (uint16_t)cols[col] << shift;
+        if (page >= 0 && page < 8) {
+            oled_buffer[page * 128 + sx] |= (uint8_t)(bits & 0xFFu);
+        }
+        if (page + 1 >= 0 && page + 1 < 8) {
+            oled_buffer[(page + 1) * 128 + sx] |= (uint8_t)(bits >> 8);
+        }
+    }
+}
+
 // OR the glyph into the framebuffer so text does not erase the UI art.
 // y is an absolute pixel row, not a page index.
 void oled_draw_custom_string(int x, int y, const char *text) {
@@ -135,6 +154,11 @@ void oled_draw_custom_string(int x, int y, const char *text) {
 
     while (*text) {
         char ch = *text++;
+        if (ch == '"') {
+            oled_blit_glyph_cols(cursor_x, page, shift, QUOTE_TICK_GLYPH, 1);
+            cursor_x += 2;
+            continue;
+        }
         int index = font_index_for_char(ch);
         if (index < 0 || index >= font_char_count) {
             // The font has no space glyph. Every normal glyph already leaves a
@@ -172,6 +196,11 @@ void oled_draw_custom_string_ink(int x, int top_row, const char *text) {
     int cursor_x = x;
     while (*text) {
         char ch = *text++;
+        if (ch == '"') {
+            oled_blit_glyph_cols(cursor_x, page, shift, QUOTE_TICK_GLYPH, 1);
+            cursor_x += 2;
+            continue;
+        }
         int index = font_index_for_char(ch);
         if (index < 0 || index >= font_char_count) {
             cursor_x += (ch == ' ') ? 2 : 5;
