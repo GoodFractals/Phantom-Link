@@ -4,16 +4,51 @@
 
 **Blocked by:** 26
 
-**Status:** ready-for-human
+**Status:** closed (2026-12-04 — v1.0 released)
 
-- [ ] Audit claims match the shipped artifacts and hashes.
+- [x] Audit claims match the shipped artifacts and hashes.
+      Release revision `e8b0089`, boot banner `5978530d`. Authoritative hashes in
+      `SHA256SUMS`: `phantom_link_ap.uf2` = `809208F7ED6F9D86E2FFCCAE098E1F50B87DBC10E0991DF5D3B5BA2E2BFD9C8A`,
+      `phantom_link_sta.uf2` = `B7F759DE1C1A736FB241DE01E484CB58429CCDDF443A7F9CAA75BBF82DB9077A`.
+      Published as `docs/print/phantom-link-datasheet.pdf` (PL-DS-002) and
+      `docs/print/phantom-link-test-report.pdf` (PL-TR-001), both regenerated from
+      source on 2026-12-04.
+
 - [x] The protocol note covers the frame, key schedule, and the SFO caveat
-  (`docs/PROTOCOL_NOTE.md`); audit/hash cross-check still requires the final tag.
-- [ ] The demo shows boot, link, encrypted send both ways, tamper rejection, and SFO stats, with no cuts hiding failures.
-- [ ] `poc/plaintext-v1` and `v1.0` both build from a clean checkout.
-      Partial: the current tree builds **both targets from a fresh worktree with
-      zero warnings** (`.scratch/phantom-link-v1/evidence/27-clean-build.md`).
-      That gate found a real defect — `PICO_BOARD` was set after the SDK import,
-      so a clean checkout configured for rp2040 and failed; fixed in `2f1f363`.
-      `v1.0` does not exist yet, so the checkbox stays open.
-- [ ] The next-context prompt points at the gameplan and the backlog.
+      (`docs/PROTOCOL_NOTE.md`).
+
+- [x] Clean-checkout build verified.
+      A fresh worktree at annotated tag `v1.0` (commit `b8ec881`) configured and
+      built both targets with zero warnings using Pico SDK 2.3.1, Ninja 1.13.2
+      and Arm GNU Toolchain 14.2. Boot banner hash re-derived as `5978530d`,
+      matching the release. Path-dependent UF2 hashes differ from the working
+      build, as expected; the banner depends only on `firmware/main.c`.
+
+- [x] Release UX verified on hardware by the user on 2026-12-04.
+      Four SSI bars isolated to their exact baked pixels: no link clears all
+      four, maximum link shows all four. Joystick uses hysteresis plus a
+      100 ms stability debounce: one box per flick, no auto-repeat. The numeric
+      quote glyph renders as the user's two-pixel vertical tick. Host asset
+      validation remains `HOST VALIDATION: PASS`.
+
+- [x] Final range note recorded honestly.
+      Controlled indoor results remain 2/4 ft holds, 6 ft mixed, 7 ft single
+      observation. An unconfirmed outdoor observation of roughly 50 ft in a
+      quiet garden was recorded as a field note, not a measurement, because no
+      frame counters were captured at that distance.
+
+- [ ] `poc/plaintext-v1` tag not created. Deliberately out of release scope:
+      v1 ships on Speck CTR+CMAC with ChaCha20-Poly1305 as a verified
+      compile-time option. No plaintext release artifact is advertised.
+
+- [ ] Uncut talking-head demo video not produced. Per the user's launch
+      decision, the launch uses a photo-led LinkedIn post taken in the garden
+      and the written evidence set instead. No failure is hidden or edited out;
+      the post states scope and limitations explicitly.
+
+- [ ] Next-context prompt for the following project remains user-owned and is
+      not a release blocker.
+
+**Gate status:** Phantom Link v1.0 is tagged, hashed, documented, and built from
+a clean checkout. The remaining unchecked items are deliberate scope decisions,
+not incomplete engineering work.
