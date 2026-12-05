@@ -36,6 +36,14 @@ Once the link is established, the TX packages plaintext into a framed datagram, 
 
 ## Gallery
 
+### Phantom Link v1.0 in the field: both Pico 2 W rigs linked untethered in the garden.
+<img width="3072" height="3072" alt="Phantom Link v1.0 in the garden" src="docs/evidence/field/the-one.jpg" />
+
+
+### Final v1.0 close up: the received message marquee and linked status HUD on the shipped firmware.
+<img width="3072" height="3072" alt="Phantom Link v1.0 received message marquee" src="docs/evidence/field/bobby-up-close.jpg" />
+
+
 ### Final UI/UX before wire cleanup: both boards on Sony PSP-1000 joysticks, showing the pixel-perfect T9 menu.
 <img width="3072" height="3072" alt="final uiux" src="https://github.com/user-attachments/assets/340d38be-0b25-482c-be63-6c836b011fa2" />
 
