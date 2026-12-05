@@ -1,0 +1,470 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Phantom Link — Verification &amp; Test Evidence Report PL-TR-001</title>
+<style>
+  @page { size: A4; margin: 15mm 14mm 15mm 14mm; }
+  * { box-sizing: border-box; }
+  html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body {
+    margin:0; color:#16222e; background:#fff;
+    font-family:"Segoe UI", Arial, Helvetica, sans-serif;
+    font-size:9pt; line-height:1.36;
+  }
+  .mono { font-family:Consolas,"Cascadia Mono","Courier New",monospace; font-size:8pt; }
+  h1,h2,h3,h4 { margin:0; font-weight:600; }
+
+  .cover { padding-top:6mm; }
+  .topline { display:flex; justify-content:space-between; align-items:flex-end;
+    border-bottom:2pt solid #0b1f33; padding-bottom:3mm; }
+  .brand { font-size:10pt; font-weight:700; letter-spacing:.28em; color:#0b1f33; }
+  .brand span { color:#00857e; }
+  .docno { font-size:8pt; color:#5a6b7c; text-align:right; letter-spacing:.08em; }
+  .hero { margin-top:24mm; }
+  .hero .kicker { font-size:8pt; letter-spacing:.22em; text-transform:uppercase; color:#00857e; font-weight:700; }
+  .hero h1 { font-size:29pt; line-height:1.05; letter-spacing:-.015em; color:#0b1f33; margin-top:4mm; }
+  .hero .rule { width:26mm; height:2pt; background:#00857e; margin:7mm 0 6mm 0; }
+  .lede { max-width:160mm; font-size:10pt; color:#3d5266; }
+  .metagrid { margin-top:16mm; display:grid; grid-template-columns:1fr 1fr; gap:0 10mm; }
+  .metagrid .row { display:flex; justify-content:space-between; gap:4mm;
+    border-bottom:.5pt solid #d5dde5; padding:2.2mm 0; }
+  .metagrid .k { color:#6b7a88; font-size:8pt; text-transform:uppercase; letter-spacing:.1em; }
+  .metagrid .v { font-weight:600; text-align:right; }
+  .stamp { margin-top:14mm; border-left:3pt solid #00857e; background:#eef6f5; padding:4mm 6mm; }
+  .stamp .t { font-size:8pt; font-weight:700; letter-spacing:.14em; color:#006b64; }
+  .stamp .d { margin-top:1.5mm; color:#37505f; }
+  .coverfoot { margin-top:20mm; display:flex; justify-content:space-between;
+    font-size:7.5pt; color:#7a8895; border-top:.5pt solid #d5dde5; padding-top:3mm; }
+
+  .section { margin-top:9mm; }
+  .section:first-of-type { margin-top:4mm; }
+  .sechead { display:flex; align-items:baseline; gap:4mm;
+    border-bottom:1.4pt solid #0b1f33; padding-bottom:2mm; margin-bottom:4mm; }
+  .sechead .n { font-size:15pt; font-weight:700; color:#00857e; }
+  .sechead h2 { font-size:11.5pt; color:#0b1f33; }
+  .sechead .tag { margin-left:auto; font-size:7pt; letter-spacing:.12em;
+    text-transform:uppercase; color:#7a8895; }
+  h3 { font-size:9.4pt; margin:5mm 0 2mm 0; color:#0b1f33; }
+  p { margin:0 0 2.5mm 0; }
+  ul { margin:1mm 0 3mm 0; padding-left:5mm; }
+  li { margin-bottom:1.2mm; }
+  .small { font-size:8pt; color:#5a6b7c; }
+  .page-break { break-before:page; }
+  .avoid { break-inside:avoid; }
+  .callout { border-left:2.5pt solid #00857e; background:#f2f7f8; padding:3mm 4mm; margin:3mm 0; }
+  .callout.warn { border-left-color:#b26a00; background:#fdf6ea; }
+  .callout .lbl { font-size:7pt; font-weight:700; letter-spacing:.14em;
+    text-transform:uppercase; color:#006b64; }
+  .callout.warn .lbl { color:#9a5a00; }
+
+  table { width:100%; border-collapse:collapse; margin:2mm 0 3mm 0; }
+  th,td { text-align:left; vertical-align:top; padding:1.7mm 2mm; border-bottom:.5pt solid #d5dde5; }
+  thead th { background:#0b1f33; color:#fff; font-size:7.2pt;
+    text-transform:uppercase; letter-spacing:.08em; font-weight:600; }
+  tbody tr:nth-child(even) { background:#f6f8fa; }
+  td.k { font-weight:600; color:#0b1f33; }
+  td.n { font-family:Consolas,"Courier New",monospace; font-size:7.6pt; }
+  .pill { display:inline-block; padding:.4mm 2mm; border-radius:2mm;
+    font-size:6.6pt; font-weight:700; letter-spacing:.08em; white-space:nowrap; }
+  .pass { background:#dff2e9; color:#12663f; }
+  .cond { background:#fff0d8; color:#8a5400; }
+  .open { background:#f2e4e4; color:#8a2b2b; }
+  pre { font-family:Consolas,"Courier New",monospace; font-size:7.4pt;
+    background:#f4f6f8; border:.5pt solid #d5dde5; border-radius:1mm;
+    padding:3mm; margin:2mm 0 3mm 0; white-space:pre-wrap; color:#1b2b3a; }
+  .cols { display:grid; grid-template-columns:1fr 1fr; gap:7mm; }
+  .card { border:.5pt solid #d5dde5; border-top:2pt solid #0b1f33; padding:3mm 4mm; }
+  .card h4 { font-size:8.6pt; color:#0b1f33; margin-bottom:1.5mm; }
+  .card p { font-size:8.3pt; margin:0; }
+</style>
+</head>
+<body>
+
+<!-- ============ COVER ============ -->
+<section class="cover">
+  <div class="topline">
+    <div class="brand">PHANTOM <span>LINK</span></div>
+    <div class="docno">TEST EVIDENCE REPORT<br>PL-TR-001 &nbsp;·&nbsp; REV 1.0</div>
+  </div>
+  <div class="hero">
+    <div class="kicker">Verification record</div>
+    <h1>Every claim has<br>a receipt</h1>
+    <div class="rule"></div>
+    <div class="lede">
+      A printable record of the tests that passed on the shipped prototype, the conditions under
+      which they passed, and the claims deliberately <em>not</em> made. Numbers here are quoted from
+      committed evidence files and raw logs; where an artifact could not prove a claim, that gap is
+      stated in place of a number.
+    </div>
+  </div>
+  <div class="metagrid">
+    <div class="row"><span class="k">Document</span><span class="v">PL-TR-001, Rev 1.0</span></div>
+    <div class="row"><span class="k">Date</span><span class="v">2026-12-02</span></div>
+    <div class="row"><span class="k">Source revision</span><span class="v mono">e8b0089</span></div>
+    <div class="row"><span class="k">Tickets</span><span class="v">41 / 41 closed</span></div>
+    <div class="row"><span class="k">Host suite</span><span class="v">18 / 18 passing</span></div>
+    <div class="row"><span class="k">Hardware runs</span><span class="v">24 h + multiple 60 min</span></div>
+    <div class="row"><span class="k">Companion</span><span class="v">PL-DS-002 Datasheet</span></div>
+    <div class="row"><span class="k">Release gate</span><span class="v">v1.0 released 2026-12-04</span></div>
+  </div>
+  <div class="stamp">
+    <div class="t">Reporting rule</div>
+    <div class="d">
+      The worst result is reported next to the best. A pass is recorded only when the artifact
+      supports it. “Not measured” is a valid result and is written as such.
+    </div>
+  </div>
+  <div class="coverfoot">
+    <span>Evidence index in Appendix B · raw logs live in gitignored <span class="mono">logs/</span></span>
+    <span>Page 1</span>
+  </div>
+</section>
+
+<!-- ============ 1. MATRIX ============ -->
+<section class="section page-break">
+  <div class="sechead"><span class="n">01</span><h2>Verification matrix</h2><span class="tag">All recorded gates</span></div>
+  <table>
+    <thead><tr><th style="width:9%">ID</th><th style="width:37%">Test</th><th style="width:34%">Result</th><th style="width:20%">Status</th></tr></thead>
+    <tbody>
+      <tr><td class="n">T01</td><td class="k">Host suite + asset validator</td><td>18/18 tests; HOST VALIDATION: PASS</td><td><span class="pill pass">PASS</span></td></tr>
+      <tr><td class="n">T02</td><td class="k">Boot banner / build identity</td><td>Banner derived from main.c; self-tests gate LINK UP</td><td><span class="pill pass">PASS</span></td></tr>
+      <tr><td class="n">T03–T07</td><td class="k">Frame codec, typed frames, session/sequence, ACK/retransmit, TX queue</td><td>Host-green; hardware T2–T12 acceptance PASS</td><td><span class="pill pass">PASS</span></td></tr>
+      <tr><td class="n">T08</td><td class="k">Message delivery both directions</td><td>21-glyph round trip; sent/received on both boards</td><td><span class="pill pass">PASS</span></td></tr>
+      <tr><td class="n">T09</td><td class="k">UI responsive during transmit</td><td>User-confirmed on hardware; both pages reachable</td><td><span class="pill pass">PASS</span></td></tr>
+      <tr><td class="n">T10</td><td class="k">Truthful HUD</td><td>No fabricated readings; AP signal cell intentionally empty</td><td><span class="pill pass">PASS</span></td></tr>
+      <tr><td class="n">T11</td><td class="k">Abort semantics</td><td>No partial text on receiver; sender draft retained</td><td><span class="pill pass">PASS</span></td></tr>
+      <tr><td class="n">T12</td><td class="k">STA restart re-link</td><td>Clean re-link from AP, no reset behaviour</td><td><span class="pill pass">PASS</span></td></tr>
+      <tr><td class="n">T13</td><td class="k">Replay rejection</td><td>Zero replays accepted; stale logged, accepted counter unchanged</td><td><span class="pill pass">PASS</span></td></tr>
+      <tr><td class="n">T14</td><td class="k">CMAC tamper / wrong PSK</td><td>Bad tag drops frame; AUTH FAILED on wrong PSK</td><td><span class="pill pass">PASS</span></td></tr>
+      <tr><td class="n">T15</td><td class="k">SFO burst channel + telemetry</td><td>Bursts decoded; degraded mode and counters observable</td><td><span class="pill pass">PASS</span></td></tr>
+      <tr><td class="n">T16</td><td class="k">Field decode rate at distance</td><td>2/4 ft hold; 6 ft mixed; 7 ft single observation</td><td><span class="pill cond">CONDITIONAL</span></td></tr>
+      <tr><td class="n">T17</td><td class="k">Reconnect / session replacement</td><td>Link recovery verified in real out-of-range scenario</td><td><span class="pill pass">PASS</span></td></tr>
+      <tr><td class="n">T18</td><td class="k">Hardware watchdog</td><td>Forced hang recovered on hardware</td><td><span class="pill pass">PASS</span></td></tr>
+      <tr><td class="n">T19</td><td class="k">Observability + persistence</td><td>CRC-checked ring valid; counters tell the story</td><td><span class="pill pass">PASS</span></td></tr>
+      <tr><td class="n">T20</td><td class="k">24-hour soak</td><td>288/288 cycles, 24.24 h, zero resets</td><td><span class="pill pass">PASS</span></td></tr>
+      <tr><td class="n">T21</td><td class="k">Mid-TX power pull</td><td>≈3 s timeout; ECDH re-handshake; clean counters</td><td><span class="pill pass">PASS</span></td></tr>
+      <tr><td class="n">T22</td><td class="k">Untethered hour</td><td>60 min exactly, +97,383 frames, zero silent windows</td><td><span class="pill pass">PASS</span></td></tr>
+      <tr><td class="n">T23</td><td class="k">Untethered boot + message</td><td>≈10.6 s cold boot; 21 glyphs both ways; queued resend</td><td><span class="pill pass">PASS</span></td></tr>
+      <tr><td class="n">T24–T26</td><td class="k">UI layout, truth, legibility</td><td>User walkthrough sign-off, pixel-level intent confirmed</td><td><span class="pill pass">PASS</span></td></tr>
+      <tr><td class="n">T27</td><td class="k">Clean-checkout build</td><td>Both targets, fresh worktree, zero warnings</td><td><span class="pill pass">PASS</span></td></tr>
+      <tr><td class="n">T29</td><td class="k">LPI / sniffer analysis</td><td>Constant length, high entropy, zero plaintext hits</td><td><span class="pill pass">PASS</span></td></tr>
+      <tr><td class="n">T31</td><td class="k">Forward secrecy (X25519)</td><td>Hardware verified; ECDH-derived traffic keys</td><td><span class="pill pass">PASS</span></td></tr>
+      <tr><td class="n">T32</td><td class="k">ChaCha20-Poly1305 option</td><td>Links, valid decrypt, tamper rejected; opt-in only</td><td><span class="pill pass">PASS</span></td></tr>
+      <tr><td class="n">T33</td><td class="k">Per-frame key ratchet</td><td>tx_key/rx_key advance; zero rollbacks</td><td><span class="pill pass">PASS</span></td></tr>
+      <tr><td class="n">T34</td><td class="k">Encrypted header fields</td><td>ECDH-derived mask on wire; scope boundary documented</td><td><span class="pill cond">PARTIAL</span></td></tr>
+      <tr><td class="n">T35</td><td class="k">Hardware hardening research</td><td>Research-only; antenna trace/OTP out of scope</td><td><span class="pill pass">CLOSED</span></td></tr>
+      <tr><td class="n">T36</td><td class="k">Device zeroization</td><td>BYE wipe verified both sides; power-cut notes recorded</td><td><span class="pill pass">PASS</span></td></tr>
+      <tr><td class="n">T37</td><td class="k">Independent review</td><td>Review pack + offer published; no human findings claimed</td><td><span class="pill cond">OFFER OPEN</span></td></tr>
+      <tr><td class="n">T38</td><td class="k">Physical threat study</td><td>Threat-model notes recorded</td><td><span class="pill pass">PASS</span></td></tr>
+      <tr><td class="n">T39</td><td class="k">BSSID identity binding</td><td>Enrolled BSSID; mismatch logged and disconnects</td><td><span class="pill pass">PASS</span></td></tr>
+      <tr><td class="n">T40</td><td class="k">Blackout / clear gestures</td><td>Three long-press gestures verified by user</td><td><span class="pill pass">PASS</span></td></tr>
+      <tr><td class="n">T41</td><td class="k">RX marquee + idle blank</td><td>3 s hold, readable scroll, loops until blank</td><td><span class="pill pass">PASS</span></td></tr>
+      <tr><td class="n">T42</td><td class="k">Release (v1.0 tag, video, hashes)</td><td>Tag, demo video and SHA256SUMS pending</td><td><span class="pill open">OPEN</span></td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ============ 2. HOST ============ -->
+<section class="section">
+  <div class="sechead"><span class="n">02</span><h2>Host and static verification</h2><span class="tag">Deterministic</span></div>
+  <div class="cols">
+    <div class="card">
+      <h4>Host suite</h4>
+      <p>
+        18/18 passing under MSVC <span class="mono">/W4 /WX</span> at both <span class="mono">/Od</span>
+        and <span class="mono">/O2</span>. Modules cover spec, frame, session, wire, handshake, message,
+        reliability, TX queue, Speck crypto, SFO, banner, ChaCha20-Poly1305 RFC 8439 KATs, X25519
+        KDF, ratchet KATs, header tamper, zeroize loops and BSSID/identity behaviour.
+      </p>
+    </div>
+    <div class="card">
+      <h4>Formal checks</h4>
+      <p>
+        TLA+ session model PASS — no stale/duplicate acceptance, clean teardown. Z3 arithmetic PASS —
+        replay window and sequence arithmetic bounded. CBMC harness staged; Windows installer failed,
+        so no CBMC result is claimed.
+      </p>
+    </div>
+  </div>
+  <h3>Clean-checkout build (ticket 27 partial)</h3>
+  <p>
+    A brand-new worktree at HEAD <span class="mono">2f1f363</span> configured and built both targets with
+    <b>zero warnings</b> using Pico SDK 2.3.1, Ninja 1.13.2 and Arm GNU Toolchain 14.2. The gate found
+    a real defect: <span class="mono">PICO_BOARD</span> was set after the SDK import, so a clean checkout
+    configured for rp2040 and failed; the developer build cache had hidden it. Fixed in
+    <span class="mono">2f1f363</span> and re-verified. Hashes differ from the soak build because the path
+    differs; the boot banner hash depends only on <span class="mono">firmware/main.c</span>.
+  </p>
+  <pre>CMake configure      success
+Build both targets   success, exit 0
+Compiler warnings    0
+ap.uf2  SHA256  DAA693330A38C48DA902CDCA3DA6AF1A4E30839CAD19B3445B4DE5FF09DF07AB
+sta.uf2 SHA256  AD8F7C4FC59F702CAEDEE37A543D9ADEF0D88339AA8FFAC8F558BC09808690BA</pre>
+  <p class="small">The <span class="mono">v1.0</span> tag does not exist yet; this checkbox remains open by design.</p>
+</section>
+
+<!-- ============ 3. HARDWARE / UX ============ -->
+<section class="section">
+  <div class="sechead"><span class="n">03</span><h2>Hardware framing and UX</h2><span class="tag">User-verified</span></div>
+  <table>
+    <thead><tr><th>Check</th><th>Observed</th></tr></thead>
+    <tbody>
+      <tr><td class="k">T8 delivery</td><td class="n mono">TX delivered msg=1 attempts=1 retransmits=0 · RX msg=2 complete len=21 · Secret Msg: HELLO WORLD ABCDEFGHI</td></tr>
+      <tr><td class="k">T7 link loss</td><td class="n mono">LINK LOST within 3 s on AP power cycle; STA recovered via the documented workaround</td></tr>
+      <tr><td class="k">T11 abort</td><td>No partial text on receiver; sender draft kept</td></tr>
+      <tr><td class="k">T12 restart</td><td>STA restart re-links cleanly from AP</td></tr>
+      <tr><td class="k">OLED evidence</td><td>User-confirmed photos of both pages; LINK indicator lives on the numeric HUD, not the main text page</td></tr>
+      <tr><td class="k">UX sign-off</td><td>Pixel-perfect layout, SSI-bar geometry, hollow LINK square, centred splash, 3 s marquee hold, tail-window flash bug fixed, 3 min auto-blank including during scroll, wake consumes input without typing, all three long-press gestures</td></tr>
+      <tr><td class="k">Final UX fixes (v1.0)</td><td>Four SSI bars isolated to their exact baked pixels with blank columns between them: no link clears all four, max link shows all four. Joystick has hysteresis and a 100 ms stability debounce: one box per flick, no auto-repeat. The numeric quote glyph renders as a one-column, two-row tick matching the user's art.</td></tr>
+    </tbody>
+  </table>
+  <div class="callout">
+    <div class="lbl">Sign-off note</div>
+    <div>
+      The UX tickets were never the specification — the user's pixel-level intent was. Where old
+      ticket checkboxes did not literally match the final design, the user's walkthrough governs.
+      No capability is claimed that the hardware does not show.
+    </div>
+  </div>
+</section>
+
+<!-- ============ 4. CRYPTO ============ -->
+<section class="section page-break">
+  <div class="sechead"><span class="n">04</span><h2>Cryptographic hardware acceptance</h2><span class="tag">T14</span></div>
+  <p>Build identity: <span class="mono">6333ab72</span> (banner <span class="mono">phantom-link v1 6333ab72 AP/STA</span>).</p>
+  <table>
+    <thead><tr><th>Artifact</th><th>SHA-256</th></tr></thead>
+    <tbody>
+      <tr><td class="k mono">phantom_link_ap.uf2</td><td class="n">F7AB9B042808FCD35A6E54805DCC423C3258E907CE7749244A547B0926B28692</td></tr>
+      <tr><td class="k mono">phantom_link_sta.uf2</td><td class="n">BC702A15BEBE7BE00A19659E8BA74E0D0A98E872D877DD5D596B446490C5F7CE</td></tr>
+      <tr><td class="k mono">wrongpsk_ap.uf2</td><td class="n">905DB20786C3353C5FAF0751D7AA10618C750B9DA15C33FBE74AE3D35A7930EE</td></tr>
+      <tr><td class="k mono">wrongpsk_sta.uf2</td><td class="n">61427F865C74E237688C697C0B7B2DFE106FC7E8FACFA76807D8C3F330D7D67B</td></tr>
+    </tbody>
+  </table>
+  <h3>Replay, tamper, wrong PSK</h3>
+  <pre>RX stale type=PING seq=0 id=0x040cbde1 (accepted=561 duplicate=1 stale=7 wrong=0)
+CRYPTO FAIL: bad tag (90 bytes)
+AUTH FAILED: HELLO bad tag (id=0x013ac135 seq=711671848)</pre>
+  <p>
+    The replay probe injected a stale PING: zero replays accepted. A single-bit flip in the ciphertext
+    of a 64-byte padded DATA frame produced a bad-tag rejection <em>before</em> decryption. A wrong-PSK
+    STA never reached LINK UP; restoring the normal UF2 re-linked the pair. PC→Pico UDP injection was
+    blocked in this environment, so the firmware probe was used for replay and tamper.
+  </p>
+  <h3>Packet capture</h3>
+  <p>
+    A capture probe emitted a valid encrypted 90-byte DATA frame with production KDF and cipher,
+    carrying known plaintext <span class="mono">LINK ALIVE NO TEXT!!!</span>. Windows <span class="mono">pktmon</span>
+    captured at full packet size; the frame bytes were found at pcapng offset 1646 and the plaintext
+    was absent from both the frame and the capture.
+  </p>
+  <table>
+    <thead><tr><th>Artifact</th><th>SHA-256</th></tr></thead>
+    <tbody>
+      <tr><td class="k mono">capture14_20261124_170910.pcapng</td><td class="n">45946C3635F26EB4BDAE1455AE336CED7826814DD13DF3D9B663D012188B2E3B</td></tr>
+      <tr><td class="k mono">capture14_20261124_170910.etl</td><td class="n">A94B44B5B5FABB3EF3CE3C80FE9C468E4F7B23C4A0C896A11F2F54CFEA119F52</td></tr>
+    </tbody>
+  </table>
+  <div class="callout warn">
+    <div class="lbl">Capture boundary</div>
+    <div>
+      <span class="mono">pktmon</span> captures above WPA2, so this proves the application payload is
+      unreadable <em>after</em> the Wi-Fi layer is decrypted. It is not an 802.11 monitor capture and
+      does not cover a no-PSK RF case. The no-PSK evidence is the ESP32 analysis in section 07.
+    </div>
+  </div>
+</section>
+
+<!-- ============ 5. SECURITY FEATURES ============ -->
+<section class="section">
+  <div class="sechead"><span class="n">05</span><h2>Security feature gates</h2><span class="tag">T31–T39</span></div>
+  <table>
+    <thead><tr><th style="width:27%">Feature</th><th>Hardware evidence</th></tr></thead>
+    <tbody>
+      <tr><td class="k">Forward secrecy</td><td>Ephemeral X25519 public keys in HELLO/HELLO_ACK; traffic keys from KDF(PSK, ECDH, session, role). LINK UP on session <span class="mono">0xcfd76678</span>, 90/95 frames accepted, zero auth/crypto errors. Boot <span class="mono">x25519_selftest()</span> halts with ECDH FAIL on failure.</td></tr>
+      <tr><td class="k">AEAD option</td><td><span class="mono">PHANTOM_USE_AEAD=ON</span> build on both boards; shared session <span class="mono">0x5fcb2585</span>, zero auth/wrong. Valid DATA decrypt reached ratchet; one tampered frame rejected with <span class="mono">crypto=1</span>. Speck remains the default.</td></tr>
+      <tr><td class="k">Per-frame ratchet</td><td>STA <span class="mono">tx_key=1</span>, AP <span class="mono">rx_key=1</span>, <span class="mono">rollbacks=0</span>, zero auth/crypto errors, shared session <span class="mono">0xb91fd74e</span>. Distinct key per frame; 8-slot out-of-order window including uint32 wrap.</td></tr>
+      <tr><td class="k">Header masking</td><td>ECDH-derived mask after handshake; session <span class="mono">0x82473266</span>, <span class="mono">wrong=0 crypto=0</span>, <span class="mono">hdr_mask eph_tx/eph_rx</span> advancing, DATA decrypted with ratchet key advanced. Full T2–T12 not re-run under this change.</td></tr>
+      <tr><td class="k">Zeroization</td><td>Serial Z command invoked the same teardown path as the physical chord: STA and AP both logged BYE, LINK LOST, SECRETS zeroized, then a clean shared session. Host disassembly confirms volatile zero loops survive /O2.</td></tr>
+      <tr><td class="k">BSSID binding</td><td>Enrolled <span class="mono">88:a2:9e:5b:ff:69</span> verified by Windows scan; clean power cycle linked with the lock active; SFO advancing. Mismatch logs BSSID MISMATCH and disconnects.</td></tr>
+      <tr><td class="k">Watchdog</td><td>Forced hang recovered on hardware; watchdog arming moved after Wi-Fi bring-up after a misleading reboot loop was diagnosed.</td></tr>
+    </tbody>
+  </table>
+  <div class="callout warn">
+    <div class="lbl">Do not overclaim</div>
+    <div>
+      The separately-tagged 6-clear + 12-ciphertext + 8-tag header envelope is host-green but is not
+      the deployed wire format. The v1 mask keystream repeats within a session; payload security does
+      not depend on it. Watchdog reset and brownout cannot be guaranteed to wipe RAM on RP2350.
+    </div>
+  </div>
+</section>
+
+<!-- ============ 6. RELIABILITY ============ -->
+<section class="section page-break">
+  <div class="sechead"><span class="n">06</span><h2>Reliability and endurance</h2><span class="tag">Long runs</span></div>
+  <h3>24-hour soak — ticket 21</h3>
+  <table>
+    <thead><tr><th>Metric</th><th>Result</th></tr></thead>
+    <tbody>
+      <tr><td class="k">Duration / cycles</td><td>24.24 h · 288/288 message cycles · one session <span class="mono">0xa262c908</span></td></tr>
+      <tr><td class="k">Frames</td><td>447k / 457k accepted; <span class="mono">gap ≤ 19</span> from ordinary radio loss</td></tr>
+      <tr><td class="k">Faults</td><td>Zero LINK DOWN, zero resets, zero auth/crypto/wrong; 294-line scan found no anomaly</td></tr>
+      <tr><td class="k">Boundedness</td><td>Ratchet advanced 1→288 exactly with cycles; persist ring rotated 16 slots with <span class="mono">valid=1</span>; no counter wrap</td></tr>
+    </tbody>
+  </table>
+  <p class="small">Build HEAD <span class="mono">208f309</span>. An earlier partial soak was stopped intentionally for UI work and labelled as such, not hidden.</p>
+
+  <h3>Mid-transmit power pull — ticket 21</h3>
+  <p>
+    Both boards were unplugged in turn while live with constant traffic. The peer logged
+    <span class="mono">LINK LOST (timeout)</span> within ≈3 s; the restarted board re-handshook with fresh
+    ECDH keys; both returned to LINK UP on session <span class="mono">0x422d6bd9</span>. Two minutes after
+    recovery the STA had delivered 331 frames with zero wrong-session, auth or crypto errors.
+  </p>
+
+  <h3>Clean untethered hour — ticket 22</h3>
+  <table>
+    <thead><tr><th>Metric</th><th>Result</th></tr></thead>
+    <tbody>
+      <tr><td class="k">Window</td><td>17:41:51 → 18:41:52 — 60 minutes exactly</td></tr>
+      <tr><td class="k">Samples</td><td>66 stats polls (~10 s)</td></tr>
+      <tr><td class="k">Frames</td><td>10 → 97,393 (+97,383) · DATA 0 → 18,335 (+18,335)</td></tr>
+      <tr><td class="k">Gaps</td><td>Zero-delta samples: 1 (first, before baseline), zero during run. Largest sampling gaps 177 s / 166 s, each carrying 4,000–5,000 frames — slow serial drains, not outages</td></tr>
+      <tr><td class="k">Power</td><td>GEMS 2000 mAh packs, no USB to PC, COM4/COM5 absent throughout</td></tr>
+    </tbody>
+  </table>
+  <p>
+    Both OLEDs auto-blanked during the run (3 min idle) while the boards kept transmitting and
+    receiving. A second run on the <em>same, uncharged</em> packs continued for another 48.2 minutes
+    before output stopped — roughly 108 minutes cumulative. Depletion versus low-load auto-cutoff was
+    <b>not</b> distinguished. No current, watts or battery-life specification is claimed.
+  </p>
+
+  <h3>Untethered boot and message — ticket 23</h3>
+  <p>
+    Cold USB insert to both LINK UP: <b>10.6 s</b> by the user's stopwatch — the original 5 s target is
+    recorded as not met. Two runs delivered 21-glyph messages both ways. In run 2 the link dropped
+    mid-send; the draft stayed on screen and was transmitted automatically on re-link with no second
+    button press, exercising queued resend in the wild.
+  </p>
+  <div class="callout warn">
+    <div class="lbl">Observer boundary</div>
+    <div>
+      The ESP32 sniffer's aggregate STATS counter does not attribute frames to our BSSID specifically,
+      and no post-run STATUS read was taken in the clean hour. The claim rests on continuous on-channel
+      traffic, the pre-run LINK UP check and the earlier message round-trip — not on a BSSID-filtered
+      frame count.
+    </div>
+  </div>
+</section>
+
+<!-- ============ 7. RF ============ -->
+<section class="section">
+  <div class="sechead"><span class="n">07</span><h2>RF observation and range</h2><span class="tag">T16 / T29</span></div>
+  <h3>No-PSK sniffer analysis</h3>
+  <table>
+    <thead><tr><th>Check</th><th>Result</th></tr></thead>
+    <tbody>
+      <tr><td class="k">Capture</td><td><span class="mono">esp32_capture_20261125_145804.txt</span> · SHA-256 <span class="mono">2D7DBB3D3A3A741DA1688804765795E62D5077C28D4761C0035FB586FDFFED6E</span></td></tr>
+      <tr><td class="k">Observer</td><td>ESP32 promiscuous, not associated, no Wi-Fi password, no app PSK, channel 11</td></tr>
+      <tr><td class="k">Frames</td><td>560 FRAME lines parsed · 101 DATA frames from enrolled BSSID · 73 long (110 B on air / 86 B payload) · 28 short control</td></tr>
+      <tr><td class="k">Length leak</td><td>All 73 long frames identical length — message length does not leak through size</td></tr>
+      <tr><td class="k">Entropy</td><td>7.615 bits/byte across 6,278 payload bytes (max 8.000); zero known-plaintext hits</td></tr>
+    </tbody>
+  </table>
+  <p class="small">No timestamps in the capture, so inter-frame timing and jitter were not measured here. No detection probability is claimed.</p>
+
+  <h3>SFO decode rate at distance — ticket 17</h3>
+  <table>
+    <thead><tr><th>Distance</th><th>STA good / bursts</th><th>AP good / bursts</th><th>Link</th></tr></thead>
+    <tbody>
+      <tr><td class="k">2 ft</td><td class="n">8 / 89 (9.0%)</td><td class="n">1 / 107 (0.9%)</td><td>8 min hold</td></tr>
+      <tr><td class="k">4 ft</td><td class="n">12 / 82 (14.6%)</td><td class="n">0 / 107 (0%)</td><td>8 min hold, zero link events</td></tr>
+      <tr><td class="k">6 ft (original)</td><td class="n">—</td><td class="n">—</td><td>LINK DOWN from first sample</td></tr>
+      <tr><td class="k">6 ft (re-run)</td><td class="n">33/68 + 45/147 (15.2%)</td><td class="n">42/50 + 78/86 (100%)</td><td>8 min UP, zero link events</td></tr>
+      <tr><td class="k">≈7 ft</td><td class="n">—</td><td class="n">—</td><td>Single observed delivery, no counters</td></tr>
+      <tr><td class="k">≈50 ft outdoors</td><td class="n">—</td><td class="n">—</td><td>Unconfirmed garden observation with no frame counters; field note, not a data point</td></tr>
+    </tbody>
+  </table>
+  <p>
+    After the original 6 ft drop, returning to 4 ft restored LINK UP on both boards with a shared
+    session — real out-of-range recovery, not a synthetic teardown. Pinning channel 11 and AP
+    performance power management produced <b>no</b> measured range improvement; it is retained as a
+    clean, tested configuration, not as a range claim. The demo distance is 2–4 ft, chosen from
+    measurement.
+  </p>
+</section>
+
+<!-- ============ 8. BOUNDARIES ============ -->
+<section class="section page-break">
+  <div class="sechead"><span class="n">08</span><h2>What is deliberately not claimed</h2><span class="tag">Honest boundaries</span></div>
+  <ul>
+    <li><b>No covert radio.</b> SSID, BSSID, frame sizes and timing are visible; CYW43 MAC/PHY is untouched. SFO is application-layer telemetry, not MAC-layer steganography.</li>
+    <li><b>No detection probability.</b> The sniffer analysis is not a labelled detect/don't-detect experiment and has no timestamps.</li>
+    <li><b>No maximum-range specification.</b> Results vary between 4 and 7 ft in one studio; 6 ft both failed and succeeded in controlled runs. An unconfirmed outdoor observation of roughly 50 ft in a quiet garden had no frame counters and is reported as a field note, not a measurement.</li>
+    <li><b>No current draw, watts or battery life.</b> Packs were weighed by runtime observation only; depletion versus low-load cutoff was not distinguished.</li>
+    <li><b>No human approval.</b> A review pack and offer were published as PR #2; machine-assisted findings were published. No human reviewer findings are claimed.</li>
+    <li><b>No PSK-compromise survival on a captured live device.</b> Forward secrecy protects recorded traffic; physical flash access still exposes the PSK.</li>
+    <li><b>No RAM wipe guarantee on watchdog or brownout.</b> Only orderly BYE teardown is verified.</li>
+    <li><b>No deployed encrypted-header envelope.</b> The 6+12+8 envelope is host-tested only; the v1 wire format is unchanged.</li>
+    <li><b>No final release artifact yet.</b> The <span class="mono">v1.0</span> tag, <span class="mono">SHA256SUMS</span>, clean rebuild and uncut demo video remain ticket 27.</li>
+  </ul>
+  <div class="callout">
+    <div class="lbl">Why this matters</div>
+    <div>
+      An interviewer can reproduce any number in this report from the committed evidence files or
+      the named raw logs. Where a number is absent, the absence is the finding.
+    </div>
+  </div>
+</section>
+
+<!-- ============ APPENDIX A ============ -->
+<section class="section">
+  <div class="sechead"><span class="n">A</span><h2>Build identities</h2><span class="tag">Appendix</span></div>
+  <table>
+    <thead><tr><th>Build</th><th>Artifact / identity</th><th>SHA-256</th></tr></thead>
+    <tbody>
+      <tr><td class="k">Release build<br><span class="small mono">e8b0089</span></td><td class="mono">phantom_link_ap.uf2</td><td class="n">809208F7ED6F9D86E2FFCCAE098E1F50B87DBC10E0991DF5D3B5BA2E2BFD9C8A</td></tr>
+      <tr><td class="k">Release build<br><span class="small mono">e8b0089</span></td><td class="mono">phantom_link_sta.uf2</td><td class="n">B7F759DE1C1A736FB241DE01E484CB58429CCDDF443A7F9CAA75BBF82DB9077A</td></tr>
+      <tr><td class="k">Clean-checkout<br><span class="small mono">2f1f363</span></td><td class="mono">phantom_link_ap.uf2</td><td class="n">DAA693330A38C48DA902CDCA3DA6AF1A4E30839CAD19B3445B4DE5FF09DF07AB</td></tr>
+      <tr><td class="k">Clean-checkout<br><span class="small mono">2f1f363</span></td><td class="mono">phantom_link_sta.uf2</td><td class="n">AD8F7C4FC59F702CAEDEE37A543D9ADEF0D88339AA8FFAC8F558BC09808690BA</td></tr>
+      <tr><td class="k">Crypto acceptance<br><span class="small mono">6333ab72</span></td><td class="mono">wrongpsk_ap / wrongpsk_sta</td><td class="n">905DB207… / 61427F86…</td></tr>
+      <tr><td class="k">Soak build<br><span class="small mono">208f309</span></td><td class="mono">24 h soak</td><td class="n">see ticket 21 evidence</td></tr>
+    </tbody>
+  </table>
+  <p class="small">The <span class="mono">v1.0</span> annotated tag and its <span class="mono">SHA256SUMS</span> are the release authority. The hashes above identify the exact shipped artifacts.</p>
+</section>
+
+<!-- ============ APPENDIX B ============ -->
+<section class="section">
+  <div class="sechead"><span class="n">B</span><h2>Evidence index</h2><span class="tag">Appendix</span></div>
+  <p>Committed evidence under <span class="mono">.scratch/phantom-link-v1/evidence/</span>:</p>
+  <table>
+    <thead><tr><th style="width:55%">File</th><th>Covers</th></tr></thead>
+    <tbody>
+      <tr><td class="mono">09-acceptance.md</td><td>Framing T2–T12, replay, OLED confirmation</td></tr>
+      <tr><td class="mono">14-crypto-acceptance.md</td><td>Replay, tamper, wrong PSK, pktmon capture, root-cause fixes</td></tr>
+      <tr><td class="mono">17-field-results.md</td><td>2/4/6 ft decode rates, worst result, recovery</td></tr>
+      <tr><td class="mono">17-six-foot-rerun.md</td><td>6 ft controlled success and caveats</td></tr>
+      <tr><td class="mono">17-range-followup-7ft.md</td><td>7 ft user observation</td></tr>
+      <tr><td class="mono">17-channel11-range-followup.md</td><td>No range improvement from channel pinning</td></tr>
+      <tr><td class="mono">21-mid-tx-power-pull.md</td><td>Both boards unplugged mid-traffic</td></tr>
+      <tr><td class="mono">22-untethered-clean-rerun.md</td><td>Clean 60 min PASS</td></tr>
+      <tr><td class="mono">22-untethered-hour.md</td><td>First untethered hour and observer boundary</td></tr>
+      <tr><td class="mono">22-untethered-rerun-pack-death.md</td><td>48.2 min on same charge, depleted/cutoff unproven</td></tr>
+      <tr><td class="mono">23-untethered-acceptance.md</td><td>Boot time, messages both ways, queued resend</td></tr>
+      <tr><td class="mono">27-clean-build.md</td><td>Clean-checkout build gate</td></tr>
+      <tr><td class="mono">29-sniffer-detection-report.md</td><td>No-PSK entropy and length analysis</td></tr>
+      <tr><td class="mono">ux-final-signoff.md</td><td>User UX walkthrough and bugs fixed</td></tr>
+    </tbody>
+  </table>
+  <p class="small">
+    Raw logs are gitignored under <span class="mono">logs/</span> and named inline in the tickets;
+    the committed files above are the durable record.
+  </p>
+</section>
+
+</body>
+</html>

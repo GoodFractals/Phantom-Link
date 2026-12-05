@@ -1,0 +1,425 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Phantom Link — Technical Datasheet PL-DS-002</title>
+<style>
+  @page { size: A4; margin: 15mm 14mm 15mm 14mm; }
+  * { box-sizing: border-box; }
+  html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body {
+    margin: 0; color: #16222e; background: #fff;
+    font-family: "Segoe UI", Arial, Helvetica, sans-serif;
+    font-size: 9.2pt; line-height: 1.38;
+  }
+  .mono { font-family: Consolas, "Cascadia Mono", "Courier New", monospace; font-size: 8.4pt; }
+  h1,h2,h3,h4 { margin: 0; font-weight: 600; }
+
+  /* ---------- cover ---------- */
+  .cover { padding-top: 6mm; }
+  .topline { display:flex; justify-content:space-between; align-items:flex-end;
+             border-bottom: 2pt solid #0b1f33; padding-bottom: 3mm; }
+  .brand { font-size: 10pt; font-weight: 700; letter-spacing: .28em; color:#0b1f33; }
+  .brand span { color:#00857e; }
+  .docno { font-size: 8pt; color:#5a6b7c; text-align:right; letter-spacing:.08em; }
+  .hero { margin-top: 24mm; }
+  .hero h1 { font-size: 34pt; line-height: 1; letter-spacing: -.02em; color:#0b1f33; }
+  .hero h1 em { font-style: normal; color:#00857e; }
+  .hero .sub { margin-top: 5mm; font-size: 13pt; color:#3d5266; font-weight: 400; }
+  .hero .rule { width: 26mm; height: 2pt; background:#00857e; margin: 7mm 0 6mm 0; }
+  .hero .lede { max-width: 150mm; font-size: 10pt; color:#3d5266; }
+  .metagrid { margin-top: 16mm; display: grid; grid-template-columns: 1fr 1fr; gap: 0 10mm; }
+  .metagrid .row { display:flex; justify-content:space-between; gap:4mm;
+                   border-bottom: .5pt solid #d5dde5; padding: 2.2mm 0; }
+  .metagrid .k { color:#6b7a88; font-size:8pt; text-transform:uppercase; letter-spacing:.1em; }
+  .metagrid .v { font-weight:600; text-align:right; }
+  .stamp { margin-top: 14mm; border-left: 3pt solid #00857e; background:#eef6f5;
+           padding: 4mm 6mm; }
+  .stamp .t { font-size: 8pt; font-weight:700; letter-spacing:.14em; color:#006b64; }
+  .stamp .d { margin-top: 1.5mm; color:#37505f; }
+  .coverfoot { margin-top: 20mm; display:flex; justify-content:space-between;
+               font-size:7.5pt; color:#7a8895; border-top:.5pt solid #d5dde5; padding-top:3mm; }
+
+  /* ---------- sections ---------- */
+  .section { margin-top: 9mm; }
+  .section:first-of-type { margin-top: 4mm; }
+  .sechead { display:flex; align-items:baseline; gap:4mm;
+             border-bottom: 1.4pt solid #0b1f33; padding-bottom: 2mm; margin-bottom: 4mm; }
+  .sechead .n { font-size: 15pt; font-weight:700; color:#00857e; }
+  .sechead h2 { font-size: 11.5pt; color:#0b1f33; letter-spacing:.01em; }
+  .sechead .tag { margin-left:auto; font-size:7pt; letter-spacing:.12em;
+                  text-transform:uppercase; color:#7a8895; }
+  h3 { font-size: 9.4pt; margin: 5mm 0 2mm 0; color:#0b1f33; }
+  p { margin: 0 0 2.5mm 0; }
+  ul { margin: 1mm 0 3mm 0; padding-left: 5mm; }
+  li { margin-bottom: 1.2mm; }
+  .small { font-size: 8pt; color:#5a6b7c; }
+  .page-break { break-before: page; }
+  .avoid { break-inside: avoid; }
+  .callout { border-left: 2.5pt solid #00857e; background:#f2f7f8;
+             padding: 3mm 4mm; margin: 3mm 0; }
+  .callout.warn { border-left-color:#b26a00; background:#fdf6ea; }
+  .callout .lbl { font-size:7pt; font-weight:700; letter-spacing:.14em;
+                  text-transform:uppercase; color:#006b64; }
+  .callout.warn .lbl { color:#9a5a00; }
+
+  table { width:100%; border-collapse:collapse; margin: 2mm 0 3mm 0; }
+  th, td { text-align:left; vertical-align:top; padding: 1.8mm 2mm;
+           border-bottom: .5pt solid #d5dde5; }
+  thead th { background:#0b1f33; color:#fff; font-size:7.4pt;
+             text-transform:uppercase; letter-spacing:.09em; font-weight:600; }
+  tbody tr:nth-child(even) { background:#f6f8fa; }
+  td.k { font-weight:600; color:#0b1f33; width:33%; }
+  td.n { font-family:Consolas,"Courier New",monospace; font-size:8pt; }
+  .num { font-variant-numeric: tabular-nums; }
+  .pill { display:inline-block; padding:.4mm 2mm; border-radius:2mm;
+          font-size:6.8pt; font-weight:700; letter-spacing:.08em; }
+  .pass { background:#dff2e9; color:#12663f; }
+  .cond { background:#fff0d8; color:#8a5400; }
+  .open { background:#f2e4e4; color:#8a2b2b; }
+
+  pre { font-family:Consolas,"Courier New",monospace; font-size:7.6pt;
+        background:#f4f6f8; border:.5pt solid #d5dde5; border-radius:1mm;
+        padding:3mm; margin:2mm 0 3mm 0; white-space:pre-wrap; color:#1b2b3a; }
+  .diagram { font-family:Consolas,"Courier New",monospace; font-size:8pt;
+             background:#f4f6f8; border:.5pt solid #d5dde5; padding:4mm;
+             white-space:pre; line-height:1.5; }
+  .cols { display:grid; grid-template-columns:1fr 1fr; gap:7mm; }
+  .card { border:.5pt solid #d5dde5; border-top:2pt solid #0b1f33; padding:3mm 4mm; }
+  .card h4 { font-size:8.6pt; color:#0b1f33; margin-bottom:1.5mm; }
+  .card p { font-size:8.3pt; margin:0; }
+</style>
+</head>
+<body>
+
+<!-- ================= COVER ================= -->
+<section class="cover">
+  <div class="topline">
+    <div class="brand">PHANTOM <span>LINK</span></div>
+    <div class="docno">TECHNICAL DATASHEET<br>PL-DS-002 &nbsp;·&nbsp; REV 1.0</div>
+  </div>
+
+  <div class="hero">
+    <h1>Encrypted two-party<br><em>messaging link</em></h1>
+    <div class="rule"></div>
+    <div class="sub">A standalone, untethered prototype built from two Raspberry&nbsp;Pi&nbsp;Pico&nbsp;2&nbsp;W boards.</div>
+    <div class="lede">
+      Each board runs the complete user interface; a compile-time flag selects only the Wi-Fi role.
+      Messages are typed on a full alpha page, encoded, encrypted, delivered with acknowledgements
+      and retransmission, and rendered on the peer's OLED. Security properties live in our own
+      protocol layer above the proprietary CYW43 firmware blob.
+    </div>
+  </div>
+
+  <div class="metagrid">
+    <div class="row"><span class="k">Document</span><span class="v">PL-DS-002, Rev 1.0</span></div>
+    <div class="row"><span class="k">Date</span><span class="v">2026-12-02</span></div>
+    <div class="row"><span class="k">Status</span><span class="v">Prototype — feature complete</span></div>
+    <div class="row"><span class="k">Repository</span><span class="v mono">GoodFractals/Phantom-Link</span></div>
+    <div class="row"><span class="k">Source revision</span><span class="v mono">e8b0089</span></div>
+    <div class="row"><span class="k">Release state</span><span class="v">v1.0 released 2026-12-04</span></div>
+    <div class="row"><span class="k">Build system</span><span class="v mono">Pico SDK 2.3.1 / Ninja</span></div>
+    <div class="row"><span class="k">Toolchain</span><span class="v mono">Arm GNU 14.2 · CMake 4.0 rc1</span></div>
+    <div class="row"><span class="k">Host suite</span><span class="v">18/18 passing</span></div>
+    <div class="row"><span class="k">Board count</span><span class="v">2 (one AP, one STA)</span></div>
+  </div>
+
+  <div class="stamp">
+    <div class="t">Scope notice</div>
+    <div class="d">
+      This is a proof of concept for a closed, two-party link. “Covert” is used in the everyday
+      sense: <b>message content is not openly readable</b>. The link itself is not hidden — SSID,
+      BSSID, frame sizes and timing are visible, and the CYW43 MAC/PHY is untouched. MAC-layer
+      StegoFrameOrder-style reordering is <b>not</b> implemented and is not possible with this radio.
+    </div>
+  </div>
+
+  <div class="coverfoot">
+    <span>Companion document: PL-TR-001 Verification &amp; Test Evidence Report</span>
+    <span>Page 1</span>
+  </div>
+</section>
+
+<!-- ================= 1. OVERVIEW ================= -->
+<section class="section page-break">
+  <div class="sechead"><span class="n">01</span><h2>System overview</h2><span class="tag">Architecture</span></div>
+  <p>
+    Phantom Link is a pair of handheld rigs that exchange short text messages over a private
+    2.4&nbsp;GHz Wi-Fi link. The access point (AP) hosts the network and the station (STA) joins it;
+    after an authenticated handshake both boards are peers for messaging. No phone, PC or
+    internet connection is required after flashing.
+  </p>
+
+  <div class="diagram">  [ USER INPUT ]        [ USER INPUT ]
+   joystick + keys       joystick + keys
+         │                     │
+         ▼                     ▼
+  ┌──────────────┐      ┌──────────────┐
+  │  UI / OLED   │      │  UI / OLED   │  128×64 SH1106, full alpha page
+  │  21 glyphs   │      │  21 glyphs   │  numeric page + live status HUD
+  └──────┬───────┘      └──────┬───────┘
+         │ message             │ message
+         ▼                     ▼
+  ┌──────────────┐      ┌──────────────┐
+  │ SESSION +    │◄────►│ SESSION +    │  X25519 ephemeral, ratchet, replay window
+  │ CRYPTO       │      │ CRYPTO       │  Speck CTR+CMAC (default) / ChaCha20-Poly1305
+  └──────┬───────┘      └──────┬───────┘
+         │ 90-byte frames      │
+         ▼                     ▼
+  ┌──────────────┐      ┌──────────────┐
+  │ UDP :4444    │◄────►│ UDP :4444    │  ACK, retransmit, bounded TX queue
+  └──────┬───────┘      └──────┬───────┘
+         └────── CYW43439 2.4 GHz ─────┘
+              (private AP / STA pair)</div>
+
+  <h3>Operating states</h3>
+  <table>
+    <thead><tr><th>State</th><th>Trigger</th><th>Visible behaviour</th></tr></thead>
+    <tbody>
+      <tr><td class="k">Boot</td><td>Power applied</td><td>Centred splash ≈2.5 s, key self-tests, Wi-Fi bring-up</td></tr>
+      <tr><td class="k">Linking</td><td>Wi-Fi associated</td><td>HELLO / HELLO_ACK with ephemeral keys; ≈10.6 s cold insert to both LINK UP</td></tr>
+      <tr><td class="k">Linked</td><td>Handshake accepted</td><td>Filled LINK indicator on numeric HUD; 1 s heartbeat, decoys, SFO telemetry</td></tr>
+      <tr><td class="k">Messaging</td><td>SEND pressed</td><td>21-glyph message encrypted, ACKed, retransmitted if needed; RX marquee on peer</td></tr>
+      <tr><td class="k">Idle</td><td>3 min no input</td><td>OLED blanks; radio and messaging continue; any input wakes to a blank menu</td></tr>
+      <tr><td class="k">Teardown</td><td>SELECT + BACK 3 s</td><td>BYE sent, secrets zeroized, session discarded; next boot re-handshakes</td></tr>
+    </tbody>
+  </table>
+  <p class="small">Boot-time figure is stopwatch-measured by a human from cold USB insert; the original 5 s target is documented as not met, not quietly lowered.</p>
+</section>
+
+<!-- ================= 2. FEATURES ================= -->
+<section class="section">
+  <div class="sechead"><span class="n">02</span><h2>Key features</h2><span class="tag">Shipped in v1</span></div>
+  <table>
+    <thead><tr><th style="width:32%">Feature</th><th>Description</th></tr></thead>
+    <tbody>
+      <tr><td class="k">Full UI on both boards</td><td>Alpha page (SEND, 48 glyphs, space, 123+), numeric page with truthful status HUD. Pixel-level layout signed off on hardware by the builder.</td></tr>
+      <tr><td class="k">21-character messages</td><td>Fits the 128 px display line; top rows are deliberate art headroom for future multi-line use.</td></tr>
+      <tr><td class="k">Reliable delivery</td><td>64-deep bounded TX queue, per-frame authentication, ACKs, whole-message retransmit, bounded retries, NO ACK notice, automatic queued resend after a link drop.</td></tr>
+      <tr><td class="k">Session security</td><td>Ephemeral X25519 per session, KDF-bound session ID and role labels, 32-bit sliding replay window, stale/duplicate/wrong-session counters.</td></tr>
+      <tr><td class="k">Crypto</td><td>Speck128/128 CTR with 8-byte truncated CMAC, encrypt-then-MAC, verify-before-decrypt. ChaCha20-Poly1305 is a verified compile-time option.</td></tr>
+      <tr><td class="k">Per-frame ratchet</td><td>Each DATA frame is sealed with a distinct key derived from the directional session key and its sequence number; rollback attempts rejected.</td></tr>
+      <tr><td class="k">Key confirmation</td><td>HELLO / HELLO_ACK carry ephemeral public key, nonce and tag bound to session ID, sequence and direction; wrong PSK yields AUTH FAILED.</td></tr>
+      <tr><td class="k">Header masking</td><td>Session, sequence and ACK bytes masked with domain-separated ECDH-derived keys after the handshake.</td></tr>
+      <tr><td class="k">Identity binding</td><td>STA pins to the enrolled AP BSSID; mismatch logs BSSID MISMATCH, increments a counter and disconnects.</td></tr>
+      <tr><td class="k">Zeroization &amp; watchdog</td><td>Secrets zeroized on orderly BYE teardown; hardware watchdog recovers a wedged loop. Watchdog and brownout cannot be guaranteed to wipe RAM — recorded as threat-model notes.</td></tr>
+      <tr><td class="k">LPI shaping</td><td>Fixed-length DATA frames with random padding, bounded-jitter constant-rate decoys, masked metadata fields.</td></tr>
+      <tr><td class="k">Observability</td><td>SESSION stats: accepted, duplicate, stale, wrong, gap, msg, msgdrop, retry, fail, auth, crypto, decoy and SFO counters.</td></tr>
+      <tr><td class="k">Gestures &amp; idle</td><td>BACK 3 s clears screen, SELECT 3 s blackout, SELECT+BACK 3 s teardown; RX marquee loops until 3 min idle blank; any input wakes without typing.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ================= 3. HARDWARE ================= -->
+<section class="section avoid">
+  <div class="sechead"><span class="n">03</span><h2>Hardware platform</h2><span class="tag">Shipping rig</span></div>
+  <div class="cols">
+    <div>
+      <table>
+        <thead><tr><th>Item</th><th>Specification</th></tr></thead>
+        <tbody>
+          <tr><td class="k">MCU</td><td>Raspberry Pi Pico 2 W — RP2350, dual-core Arm Cortex-M33</td></tr>
+          <tr><td class="k">Radio</td><td>CYW43439 2.4 GHz 802.11 b/g/n, WPA2-AES</td></tr>
+          <tr><td class="k">Display</td><td>1.3″ SH1106 128×64 SPI OLED, +2 column offset</td></tr>
+          <tr><td class="k">Enclosure</td><td>None — open rig, zip-tied and heat-shrunk</td></tr>
+          <tr><td class="k">Power</td><td>GEMS 2000 mAh USB power bank per board; no battery-sense hardware</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div>
+      <table>
+        <thead><tr><th>Signal</th><th>GPIO</th><th>Note</th></tr></thead>
+        <tbody>
+          <tr><td class="k">OLED CLK</td><td class="n">GP18</td><td>SPI clock</td></tr>
+          <tr><td class="k">OLED MOSI</td><td class="n">GP19</td><td>SPI data</td></tr>
+          <tr><td class="k">OLED RES</td><td class="n">GP20</td><td>Reset</td></tr>
+          <tr><td class="k">OLED DC</td><td class="n">GP16</td><td>Data / command</td></tr>
+          <tr><td class="k">OLED CS</td><td class="n">GP17</td><td>Chip select</td></tr>
+          <tr><td class="k">Joystick X / Y</td><td class="n">GP26 / GP27</td><td>ADC0 / ADC1</td></tr>
+          <tr><td class="k">SELECT / DELETE</td><td class="n">GP14 / GP15</td><td>Two physical buttons on shipped rigs</td></tr>
+          <tr><td class="k">BACK</td><td class="n">GP12</td><td>Long-press gesture input</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 4. RF / NETWORK ================= -->
+<section class="section avoid">
+  <div class="sechead"><span class="n">04</span><h2>RF and network</h2><span class="tag">Link layer</span></div>
+  <table>
+    <thead><tr><th style="width:30%">Item</th><th>Specification</th></tr></thead>
+    <tbody>
+      <tr><td class="k">Wi-Fi roles</td><td>AP hosts <span class="mono">TMOBILE-1219</span>; STA joins with static <span class="mono">192.168.4.2/24</span></td></tr>
+      <tr><td class="k">Addresses</td><td>AP <span class="mono">192.168.4.1</span> (no DHCP in SDK build) · enrolled BSSID <span class="mono">88:a2:9e:5b:ff:69</span></td></tr>
+      <tr><td class="k">Channel</td><td>11 (pinned after measurement; no range improvement claimed from the pin)</td></tr>
+      <tr><td class="k">Transport</td><td>UDP port <span class="mono">4444</span></td></tr>
+      <tr><td class="k">Maximum frame</td><td>90 bytes = 18-byte header + 64-byte padded payload + 8-byte auth tag</td></tr>
+      <tr><td class="k">Heartbeat / timeout</td><td>1 s PING/PONG · 3 s link-loss timeout</td></tr>
+      <tr><td class="k">Decoy scheduler</td><td>700 ms base interval, 0–300 ms bounded jitter</td></tr>
+      <tr><td class="k">SFO channel</td><td>Application-layer: one nibble per 4-frame permutation, 3× repetition, CRC8 per burst</td></tr>
+      <tr><td class="k">PSK</td><td>Per-build override in <span class="mono">firmware/proto/proto_psk.h</span>; generator <span class="mono">tools/gen_psk.ps1</span></td></tr>
+    </tbody>
+  </table>
+  <div class="callout warn">
+    <div class="lbl">Not MAC-layer steganography</div>
+    <div>
+      SFO here is application-layer telemetry, an homage to StegoFrameOrder. Type, length, timing
+      and addresses remain visible to a passive observer. No detection-probability claim is made.
+    </div>
+  </div>
+</section>
+
+<!-- ================= 5. PROTOCOL ================= -->
+<section class="section avoid">
+  <div class="sechead"><span class="n">05</span><h2>Frame and key schedule</h2><span class="tag">Protocol</span></div>
+  <table>
+    <thead><tr><th>Field</th><th>Size</th><th>Protection</th></tr></thead>
+    <tbody>
+      <tr><td class="k">Header — clear prefix</td><td class="n">6 B</td><td>Authenticated as AAD; routing-visible</td></tr>
+      <tr><td class="k">Header — session / seq / ack</td><td class="n">12 B</td><td>XOR-masked with domain-separated ECDH-derived keystream after handshake</td></tr>
+      <tr><td class="k">Payload</td><td class="n">64 B</td><td>Random-padded to fixed length; per-frame ratchet key</td></tr>
+      <tr><td class="k">Auth tag</td><td class="n">8 B</td><td>Truncated CMAC (Speck) or Poly1305 (AEAD), MSB-first</td></tr>
+      <tr><td class="k">Total on wire</td><td class="n">90 B</td><td>Constant-length DATA frames; message length does not leak through size</td></tr>
+    </tbody>
+  </table>
+  <h3>Key hierarchy</h3>
+  <p>
+    A per-build PSK is combined with a fresh X25519 shared secret, the session ID and directional
+    labels to derive AP→STA and STA→AP traffic keys. Each DATA frame then advances a per-frame
+    ratchet keyed by its sequence number. Header mask keys are domain-separated from traffic keys.
+    Orderly teardown sends BYE and zeroizes derived keys, PSK copies, ECDH state and nonce buffers.
+  </p>
+  <table>
+    <thead><tr><th>Crypto component</th><th>Construction</th><th>Status</th></tr></thead>
+    <tbody>
+      <tr><td class="k">Default suite</td><td>Speck128/128, 32 rounds, CTR + 8-byte CMAC, KDF per SP 800-108 style</td><td><span class="pill pass">SHIPPING</span></td></tr>
+      <tr><td class="k">Alternate suite</td><td>ChaCha20-Poly1305, RFC 8439 KATs, same 18-byte AAD / 8-byte tag</td><td><span class="pill cond">COMPILE-TIME OPTION</span></td></tr>
+      <tr><td class="k">Key agreement</td><td>Ephemeral X25519 in HELLO/HELLO_ACK, boot KAT gates LINK UP</td><td><span class="pill pass">HARDWARE VERIFIED</span></td></tr>
+      <tr><td class="k">Ratchet</td><td>Distinct key per frame from <span class="mono">pc_kdf(master, LE32(seq), 0x04)</span></td><td><span class="pill pass">HARDWARE VERIFIED</span></td></tr>
+      <tr><td class="k">Header envelope</td><td>6 clear + 12 ciphertext + 8 tag is host-tested; firmware ships v1 18-byte header with ECDH-derived mask</td><td><span class="pill cond">PARTIAL — SEE NOTE</span></td></tr>
+    </tbody>
+  </table>
+  <p class="small">
+    Scope note: the separately-tagged <span class="mono">proto_hdr</span> envelope is host-green but is
+    <b>not</b> the deployed wire format. The v1 header length and all timing constants are unchanged.
+    The v1 mask keystream is fixed per session; payload security does not rely on it.
+  </p>
+</section>
+
+<!-- ================= 6. VALIDATION ================= -->
+<section class="section page-break">
+  <div class="sechead"><span class="n">06</span><h2>Validation summary</h2><span class="tag">Evidence-driven</span></div>
+  <p>All figures below come from recorded runs; full detail and raw-log paths are in companion report PL-TR-001.</p>
+  <table>
+    <thead><tr><th style="width:30%">Area</th><th>Result</th><th>Status</th></tr></thead>
+    <tbody>
+      <tr><td class="k">Host test suite</td><td>18/18 passing (spec, frame, session, wire, handshake, msg, reliable, txq, crypto, sfo, banner, AEAD, ratchet, header, zeroize, …)</td><td><span class="pill pass">PASS</span></td></tr>
+      <tr><td class="k">Asset validator</td><td><span class="mono">HOST VALIDATION: PASS</span></td><td><span class="pill pass">PASS</span></td></tr>
+      <tr><td class="k">Hardware T2–T12</td><td>UI, input, erase, addressing, cold boot, delivery, retransmit and abort verified on hardware</td><td><span class="pill pass">PASS</span></td></tr>
+      <tr><td class="k">Replay / tamper</td><td>Zero replays accepted; single-bit ciphertext flip → <span class="mono">CRYPTO FAIL: bad tag</span>; wrong PSK → <span class="mono">AUTH FAILED</span></td><td><span class="pill pass">PASS</span></td></tr>
+      <tr><td class="k">24-hour soak</td><td>288/288 cycles, 24.24 h, one session, 447k/457k accepted frames, zero resets, zero auth/crypto/wrong</td><td><span class="pill pass">PASS</span></td></tr>
+      <tr><td class="k">Mid-TX power pull</td><td>Both boards unplugged in turn; peer timeout ≈3 s; ECDH re-handshake; clean session with zero errors</td><td><span class="pill pass">PASS</span></td></tr>
+      <tr><td class="k">Untethered hour</td><td>60 min exactly on $5 2000 mAh packs, +97,383 frames, +18,335 DATA frames, zero silent windows</td><td><span class="pill pass">PASS</span></td></tr>
+      <tr><td class="k">Untethered boot/message</td><td>≈10.6 s cold boot to both LINK UP; 21-glyph messages both ways; automatic queued resend after a real drop</td><td><span class="pill pass">PASS</span></td></tr>
+      <tr><td class="k">No-PSK sniffer analysis</td><td>560 FRAME lines, 101 DATA frames from enrolled BSSID, all 73 long frames identical length, entropy 7.615 bits/byte, zero known-plaintext hits</td><td><span class="pill pass">PASS</span></td></tr>
+      <tr><td class="k">Clean-checkout build</td><td>Fresh worktree, both targets, zero warnings (found and fixed a PICO_BOARD ordering defect)</td><td><span class="pill pass">PASS</span></td></tr>
+      <tr><td class="k">Formal checks</td><td>TLA+ session model PASS; Z3 arithmetic PASS</td><td><span class="pill pass">PASS</span></td></tr>
+      <tr><td class="k">Range / decode rate</td><td>Conditional: 2 ft and 4 ft 8-min holds; 6 ft failed once and passed on re-run; 7 ft single successful delivery</td><td><span class="pill cond">CONDITIONAL</span></td></tr>
+      <tr><td class="k">Human code review</td><td>Review pack and offer published as PR #2; machine-assisted findings published. No human approval claimed.</td><td><span class="pill open">OFFER OPEN</span></td></tr>
+    </tbody>
+  </table>
+
+  <h3>Range — reported honestly</h3>
+  <table>
+    <thead><tr><th>Distance</th><th>Observation</th><th>Conditions</th></tr></thead>
+    <tbody>
+      <tr><td class="k">2 ft</td><td>8 min hold · STA SFO 9.0% / AP 0.9%</td><td>Studio booth, busy 2.4 GHz, antenna mid-breadboard</td></tr>
+      <tr><td class="k">4 ft</td><td>8 min hold, zero link events · STA 14.6% / AP 0%</td><td>Same setup; chosen demo distance</td></tr>
+      <tr><td class="k">6 ft</td><td>One controlled run: LINK DOWN. Re-run: 8 min UP, zero link events, STA 15.2% / AP 100%</td><td>Same nominal distance, different moment/placement; variable</td></tr>
+      <tr><td class="k">≈7 ft</td><td>User-observed solid link with message delivered</td><td>Single observation, no counter log; not a data point</td></tr>
+    </tbody>
+  </table>
+  <div class="callout warn">
+    <div class="lbl">Range boundary</div>
+    <div>
+      No single number is “the range.” Works somewhere in roughly 4–7 ft in this studio depending on
+      conditions; an unconfirmed outdoor observation of roughly 50 ft was made in a quiet garden without
+      frame counters, so it is a field note rather than a specification. The demo uses 2–4 ft, where the
+      link is reliably up. No maximum-range or battery-life specification is claimed.
+    </div>
+  </div>
+</section>
+
+<!-- ================= 7. LIMITATIONS ================= -->
+<section class="section">
+  <div class="sechead"><span class="n">07</span><h2>Known limitations</h2><span class="tag">Read before claiming</span></div>
+  <ul>
+    <li>Two-party only; group and mesh are non-goals.</li>
+    <li>No battery-sense hardware and no current/watt instrumentation — pack LEDs are the charge gauge; no runtime specification.</li>
+    <li>No enclosure; rigs are zip-tied with strain relief.</li>
+    <li>Flash writes are off by default behind a compile flag; persisted records can be read, but writing in the main loop is deferred.</li>
+    <li>The v1 header mask keystream repeats across frames within a session. Payload security does not depend on it; a fix needs a wire-format change.</li>
+    <li>PSK is extractable by anyone with physical flash access; forward secrecy protects <em>recorded</em> traffic against later PSK compromise, not a live captured device.</li>
+    <li>RAM is zeroized on orderly teardown. Watchdog reset and brownout cannot be guaranteed to wipe RAM on RP2350.</li>
+    <li>SFO is application-layer telemetry only. No MAC-layer reordering, no covertness, no detection probability.</li>
+    <li>The boot self-tests and counters are observable, but a human code review of the final tagged tree has not been completed.</li>
+  </ul>
+</section>
+
+<!-- ================= 8. ARTIFACTS ================= -->
+<section class="section avoid">
+  <div class="sechead"><span class="n">08</span><h2>Build artifacts &amp; documentation</h2><span class="tag">Traceability</span></div>
+  <p>
+    The hashes below identify the released build at source revision <span class="mono">e8b0089</span>,
+    boot banner <span class="mono">5978530d</span>. They are the authoritative <span class="mono">v1.0</span>
+    artifacts and are mirrored in <span class="mono">SHA256SUMS</span>. A fresh-worktree rebuild was
+    verified with zero warnings; path-dependent rebuild hashes may differ, but the boot banner is
+    derived only from <span class="mono">firmware/main.c</span> and is unchanged.
+  </p>
+  <table>
+    <thead><tr><th>Artifact</th><th>SHA-256</th></tr></thead>
+    <tbody>
+      <tr><td class="k mono">phantom_link_ap.uf2</td><td class="n">809208F7ED6F9D86E2FFCCAE098E1F50B87DBC10E0991DF5D3B5BA2E2BFD9C8A</td></tr>
+      <tr><td class="k mono">phantom_link_sta.uf2</td><td class="n">B7F759DE1C1A736FB241DE01E484CB58429CCDDF443A7F9CAA75BBF82DB9077A</td></tr>
+    </tbody>
+  </table>
+  <h3>Documentation set</h3>
+  <table>
+    <thead><tr><th style="width:40%">Document</th><th>Purpose</th></tr></thead>
+    <tbody>
+      <tr><td class="k mono">PL-DS-002</td><td>This datasheet</td></tr>
+      <tr><td class="k mono">PL-TR-001</td><td>Verification &amp; test evidence report (companion)</td></tr>
+      <tr><td class="k mono">README.md</td><td>Project overview and 44-task roadmap; user-owned</td></tr>
+      <tr><td class="k mono">docs/GAMEPLAN.md</td><td>Authoritative phase and frame specification</td></tr>
+      <tr><td class="k mono">docs/PROTOCOL_NOTE.md</td><td>Frame, key schedule and SFO caveat</td></tr>
+      <tr><td class="k mono">docs/REGRESSION.md</td><td>T1–T12 hardware checklist</td></tr>
+      <tr><td class="k mono">docs/adr/</td><td>Architecture decisions: cipher, SFO, power, two-party model</td></tr>
+      <tr><td class="k mono">.scratch/phantom-link-v1/issues/</td><td>41 tickets with acceptance evidence</td></tr>
+      <tr><td class="k mono">docs/teach/</td><td>Claims ledger, brag sheet and lessons</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ================= 9. REVISION ================= -->
+<section class="section">
+  <div class="sechead"><span class="n">09</span><h2>Revision history</h2><span class="tag">Document control</span></div>
+  <table>
+    <thead><tr><th>Rev</th><th>Date</th><th>Change</th></tr></thead>
+    <tbody>
+      <tr><td class="k">1.0</td><td class="n">2026-12-04</td><td>Release issue. Content rebuilt from shipped evidence: all 41 tickets closed, 24 h soak, untethered hour, hardware crypto, sniffer analysis, final UX fixes (isolated SSI bars, one-flick joystick, two-pixel quote tick), and honest range boundary. Supersedes draft PL-DS-001.</td></tr>
+      <tr><td class="k">0.1</td><td class="n">2026-11-25</td><td>Draft PL-DS-001, pre-acceptance; several gates listed as pending.</td></tr>
+    </tbody>
+  </table>
+  <div class="callout">
+    <div class="lbl">Document rule</div>
+    <div>
+      Every claim in this datasheet is tied to a recorded observation. Where evidence is absent —
+      maximum range, battery life, current draw, human approval — the document says so rather than
+      estimating.
+    </div>
+  </div>
+</section>
+
+</body>
+</html>
