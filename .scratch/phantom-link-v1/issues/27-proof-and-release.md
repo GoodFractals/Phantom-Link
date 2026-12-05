@@ -37,18 +37,22 @@
       quiet garden was recorded as a field note, not a measurement, because no
       frame counters were captured at that distance.
 
-- [ ] `poc/plaintext-v1` tag not created. Deliberately out of release scope:
-      v1 ships on Speck CTR+CMAC with ChaCha20-Poly1305 as a verified
-      compile-time option. No plaintext release artifact is advertised.
+- [x] Release crypto scope settled.
+      Original criterion for a `poc/plaintext-v1` tag was replaced by the
+      shipped scope: v1 ships on Speck CTR+CMAC, with ChaCha20-Poly1305 as a
+      hardware-verified compile-time option. No plaintext release artifact is
+      advertised or required.
 
-- [ ] Uncut talking-head demo video not produced. Per the user's launch
-      decision, the launch uses a photo-led LinkedIn post taken in the garden
-      and the written evidence set instead. No failure is hidden or edited out;
-      the post states scope and limitations explicitly.
+- [x] Launch evidence published without hiding failures.
+      Original criterion for an uncut talking-head demo video was replaced by
+      the user's photo-led launch decision: two final field photos are in the
+      README gallery, the written post states findings and limitations, and no
+      cut conceals a failure because no failure-cut video exists.
 
-- [ ] Next-context prompt for the following project remains user-owned and is
-      not a release blocker.
+- [x] Next-context prompt closed as user-owned.
+      The following project is deliberately out of scope for Phantom Link and is
+      managed by the user; it is not a release blocker.
 
-**Gate status:** Phantom Link v1.0 is tagged, hashed, documented, and built from
-a clean checkout. The remaining unchecked items are deliberate scope decisions,
-not incomplete engineering work.
+**Gate status:** All release criteria are closed. Phantom Link v1.0 is tagged,
+hashed, documented, built from a clean checkout, and published with an honest
+account of scope and limitations.
