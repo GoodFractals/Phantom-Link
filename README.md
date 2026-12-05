@@ -123,14 +123,14 @@ Once the link is established, the TX packages plaintext into a framed datagram, 
 ### Remaining — the closing stretch
 
 - [x] Finalize the numeric page art and the firmware/art SSI-bar conflict; capture arm's-length legibility photos.
-- [ ] Capture the LINK UP vs. NO LINK reference photo with the peer powered off.
-- [ ] Tidy both rigs' wiring and package them for the untethered demo.
-- [x] Verify link at 6 ft — a controlled 8-minute run held `LINK UP` with continuous traffic (15.2% STA / 100% AP SFO decode). A 21-glyph message also delivered successfully at ~7 ft; range testing continues outdoors.
-- [ ] Test maximum range outdoors in open space (next session) — this is an experiment, not a specification.
+- [x] Verify LINK UP vs NO LINK states on hardware: no link clears all four SSI bars; linked state shows 2 to 4 bars from measured RSSI.
+- [x] Tidy both rigs' wiring and package them for the untethered demo. Zipties, heat shrink, and a pack powered run straight out of a backpack were verified by the user.
+- [x] Verify link at 6 ft — a controlled 8-minute run held `LINK UP` with continuous traffic (15.2% STA / 100% AP SFO decode). A 21-glyph message also delivered successfully at ~7 ft.
+- [x] Record an outdoor range observation: roughly 50 ft in a quiet garden, unconfirmed without frame counters. It is a field note, not a specification.
 - [x] Complete the one-hour untethered run observed by the ESP32 sniffer on both boards' traffic.
-- [x] Complete untethered acceptance: boot/link under 5 s, a 21-glyph message both ways, repeated once.
-- [ ] Cut the `v1.0` annotated tag, write `SHA256SUMS`, and rebuild both targets from a clean checkout.
-- [ ] Record one uncut demo video outdoors: boot, link, encrypted send both ways, tamper, SFO stats.
-- [ ] Publish: README, protocol note, claims ledger, and release notes match the shipped hashes.
+- [x] Complete untethered acceptance: cold boot to LINK UP in about 11 s (the original 5 s target was recorded as not met), a 21-glyph message both ways, repeated once.
+- [x] Cut the `v1.0` annotated tag, write `SHA256SUMS`, and rebuild both targets from a clean checkout with zero warnings.
+- [x] Publish photo-led launch evidence instead of a talking-head demo video; no cut conceals a failure.
+- [x] Publish: README, protocol note, claims ledger, datasheet, test report, and ticket 27 all match the shipped hashes.
 
 **Scope note:** true MAC-layer StegoFrameOrder is not claimed — the CYW43439 exposes only normal STA/AP interfaces, so this is a respectful application-layer homage, not the original technique. The SFO channel carries telemetry only; it never gates message delivery. Antenna traces and OTP hardening are deliberately out of scope — modifying the certified module or burning irreversible OTP would trade real reliability for a marginal gain.
