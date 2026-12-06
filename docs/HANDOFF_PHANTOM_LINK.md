@@ -45,4 +45,18 @@
 
 User-stated: an **agentic based home server / NAS**, working name **Semblance** (confirm before using the name publicly). Scope is separate from Phantom Link. Desired pace: easy, hard, easy, then useful hard, with deliberate recovery between sprints.
 
-**Fresh-session opener:** "Read `docs/HANDOFF_PHANTOM_LINK.md`, then help me scope the agentic home server / NAS project."
+## Workflow for the next project: Matt Pocock's 5 steps (exact)
+
+The user explicitly wants this exact sequence, in order. Do not reorder or substitute similar skills.
+
+**Step 0, prerequisite, once per new repo:** `/setup-matt-pocock-skills`. It configures the issue tracker, triage label vocabulary, and domain doc layout (`docs/agents/issue-tracker.md`, `docs/agents/domain.md`, `docs/agents/triage-labels.md`). `to-spec` and `to-tickets` explicitly tell you to run this if the tracker config is missing. The `triage` skill is installed, so the default five labels apply: `needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, `wontfix`. For a solo project with no remote, **local markdown** issues under `.scratch/<feature>/issues/` is the recommended tracker; GitHub Issues also works if a GitHub remote is wired up.
+
+1. `/grill-with-docs` — relentless interview that sharpens the plan and creates ADRs and `GLOSSARY.md` as it goes. It is a thin wrapper that calls the `grilling` and `domain-modeling` skills.
+2. `/to-spec` — no interview; synthesize the conversation into a spec and publish it to the configured tracker with the `ready-for-agent` label. Must confirm test seams with the user before writing.
+3. `/to-tickets` — note: the installed skill is plural, `to-tickets`, not `to-ticket`. Break the spec into tracer-bullet vertical slices with explicit blocking edges, quiz the user on granularity and edges, then publish one ticket per file/issue in dependency order. Work the frontier.
+4. `/implement` — implement the work from the spec/tickets. It calls `tdd` at pre-agreed seams, runs typechecking and single test files regularly and the full suite once at the end, then calls `code-review`, then commits to the current branch.
+5. `/code-review` — two-axis review of `git diff <fixed-point>...HEAD`: Standards (documented repo standards plus the Fowler smell baseline) and Spec (faithfulness to the originating spec). Runs in two parallel sub-agents with fresh contexts; reports axes separately.
+
+Skills 1 to 4 have `disable-model-invocation: true`, so they are **user-invoked slash commands**; I cannot auto-trigger them. `code-review` is model-invocable but can also be run explicitly. All five are installed globally under `C:\Users\Windows 10\.config\opencode\skills\`.
+
+**Fresh-session opener:** "Read `docs/HANDOFF_PHANTOM_LINK.md`. We are starting the agentic home server / NAS project (working name Semblance). Run `/setup-matt-pocock-skills` first, then follow the exact 5-step Matt Pocock workflow: grill-with-docs, to-spec, to-tickets, implement, code-review."
