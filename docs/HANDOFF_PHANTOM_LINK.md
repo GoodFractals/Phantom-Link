@@ -1,0 +1,48 @@
+# Handoff: Phantom Link v1.0
+
+**Purpose:** let a fresh context resume or reference this project without re-reading the whole session. Phantom Link is shipped; this file records what is true, how we work, and what comes next.
+
+## Shipped state
+
+- **Release:** annotated tag `v1.0` at commit `b8ec881`; `main` was last pushed at `6177de9` when this file was written. All 41 tickets closed, including ticket 27.
+- **Firmware:** two Pico 2 W boards, normal build, boot banner `phantom-link v1 5978530d`.
+- **Release hashes** (also in `SHA256SUMS`, intentionally untracked):
+  - `phantom_link_ap.uf2` = `809208F7ED6F9D86E2FFCCAE098E1F50B87DBC10E0991DF5D3B5BA2E2BFD9C8A`
+  - `phantom_link_sta.uf2` = `B7F759DE1C1A736FB241DE01E484CB58429CCDDF443A7F9CAA75BBF82DB9077A`
+- **Docs:** `docs/print/phantom-link-datasheet.pdf` (PL-DS-002) and `docs/print/phantom-link-test-report.pdf` (PL-TR-001), with HTML sources. README shows `[Active - v1.0]` and a gallery led by the garden hero shot, the bobby marquee close-up, and the printed system overview.
+- **Evidence:** 24 h soak 288/288 cycles, 60 min untethered with 97,000+ frames, 18/18 host tests, `HOST VALIDATION: PASS`, TLA+ and Z3 checks, clean worktree rebuild with zero warnings.
+- **Publication:** LinkedIn launch post is live with repo-root link; human-review offer published as PR #2. No human approval or findings are claimed.
+
+## Working agreements
+
+- `README.md` is user-owned. Edit only when explicitly asked.
+- The user performs physical hardware steps; the assistant handles software, builds, flashing scripts, and verification.
+- Do not overclaim: Phantom Link is not MAC-layer covert, range is environment-dependent, no battery-life or current spec, no human code review completed. Public claims must match the evidence ledger.
+- User prefers plain language with few hyphens in public copy. "A homage" is intentional American usage.
+- Pacing matters: easy / hard / easy / useful hard. Avoid burnout.
+
+## Tooling and commands
+
+- SDK: `PICO_SDK_PATH=C:\Users\Windows 10\.pico-sdk\sdk\2.3.1`
+- Toolchain: prepend `C:\armtc\bin` to `PATH`; Ninja at `C:\Users\Windows 10\.pico-sdk\ninja\v1.13.2\ninja.exe`
+- Build: `cmake --build C:\Users\Windows 10\OneDrive\Desktop\Phantom_Link\firmware\build`
+- Host validation: `py -3 firmware\tests\validate_assets.py` → expect `HOST VALIDATION: PASS`
+- Hands-free flash: `tools\flash_pico.ps1 -Board ap|sta -Flash`. It reboots each board into BOOTSEL via double-`B` CDC and matches UF2 by USB serial.
+- Serial MCP can hold COM4/COM5 open; close its connections before direct PowerShell serial access or flashing.
+- PDF regeneration: headless Chrome `--print-to-pdf` from the `docs/print/*.html` sources.
+- OpenCode context window is set to 250k for `opencode/hy4-flash-free` in global config (changed for the next project; applies globally to this model).
+
+## Lessons worth carrying forward
+
+- TDD plus host validation plus formal checks plus long hardware soaks made the claims credible; keep that pattern.
+- Publish the failures next to the wins. The 6 ft failure, unconfirmed 50 ft observation, and unmet 5 s boot target all strengthened the story.
+- The user's pixel-level intent governs over old ticket wording.
+- Do not build an elaborate test harness for a trivial visual issue; verify on the real build and move on.
+- If a push is rejected because of GitHub-side edits, fetch and rebase. Never overwrite the user's remote changes.
+- `docs/PHANTOM_LINK_DATASHEET.md` remains an untracked, user-owned draft; the published PDFs are the authoritative docs.
+
+## Next project direction
+
+User-stated: an **agentic based home server / NAS**, working name **Semblance** (confirm before using the name publicly). Scope is separate from Phantom Link. Desired pace: easy, hard, easy, then useful hard, with deliberate recovery between sprints.
+
+**Fresh-session opener:** "Read `docs/HANDOFF_PHANTOM_LINK.md`, then help me scope the agentic home server / NAS project."
