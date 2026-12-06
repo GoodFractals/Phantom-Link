@@ -44,10 +44,6 @@ Once the link is established, the TX packages plaintext into a framed datagram, 
 <img width="3072" height="3072" alt="Phantom Link v1.0 received message marquee" src="docs/evidence/field/bobby-up-close.jpg" />
 
 
-### v1.0 system overview from the printed datasheet: two full UI rigs, a session and crypto layer, and 90 byte frames over a private 2.4 GHz link.
-<img width="3072" height="3072" alt="Phantom Link v1.0 system overview" src="docs/evidence/field/system-overview.jpg" />
-
-
 ### Final UI/UX before wire cleanup: both boards on Sony PSP-1000 joysticks, showing the pixel-perfect T9 menu.
 <img width="3072" height="3072" alt="final uiux" src="https://github.com/user-attachments/assets/340d38be-0b25-482c-be63-6c836b011fa2" />
 
@@ -66,6 +62,10 @@ Once the link is established, the TX packages plaintext into a framed datagram, 
 
 ### Custom variable-width font mapping for embedded OLEDs. Moving beyond standard ASCII blocks for a 1:1 pixel-perfect UI 512x8
 <img width="1919" height="1079" alt="Screenshot 2026-11-13 183953" src="https://github.com/user-attachments/assets/e14f2639-0afc-4156-8ec6-10a791d84336" />
+
+
+### v1.0 system overview from the printed datasheet:
+<img width="3072" height="3072" alt="Phantom Link v1.0 system overview" src="docs/evidence/field/system-overview.jpg" />
 
 
 ### Custom flash_pico Skill + Serial Port Monitoring MCP Server = Hands-Free Firmware Re-Flashing
