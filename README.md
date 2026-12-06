@@ -48,7 +48,7 @@ Once the link is established, the TX packages plaintext into a framed datagram, 
 <img width="3072" height="3072" alt="final uiux" src="https://github.com/user-attachments/assets/340d38be-0b25-482c-be63-6c836b011fa2" />
 
 
-### Untethered: two Pico 2 W rigs on 2000mah power banks, no PC. ESP32 watches as a passive observer.
+### Untethered: two Pico 2 W rigs on 2000mah Power Banks, no PC. ESP32 Watches as a Passive Observer.
 <img width="1828" height="1828" alt="IMG_20261130_132820000_HDR" src="https://github.com/user-attachments/assets/55cb98d5-1405-4067-a042-a7bbbb7e1cf5" />
 
 
@@ -64,7 +64,7 @@ Once the link is established, the TX packages plaintext into a framed datagram, 
 <img width="1919" height="1079" alt="Screenshot 2026-11-13 183953" src="https://github.com/user-attachments/assets/e14f2639-0afc-4156-8ec6-10a791d84336" />
 
 
-### v1.0 system overview from the printed datasheet:
+### v1.0 System Overview from Printed Datasheet
 <img width="3072" height="3072" alt="Phantom Link v1.0 system overview" src="docs/evidence/field/system-overview.jpg" />
 
 
