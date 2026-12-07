@@ -68,4 +68,4 @@ All five engineering skills **and** `setup-matt-pocock-skills` have `disable-mod
 5. `/implement`
 6. `/code-review`
 
-**Fresh-session opener:** "Read `docs/HANDOFF_PHANTOM_LINK.md`. We are starting the agentic home server / NAS project (working name Semblance). Do not start any skills automatically; wait for me to type each slash command, beginning with `/setup-matt-pocock-skills`."
+**Fresh-session opener (use the absolute path so it works from any working directory):** "Read `C:\Users\Windows 10\OneDrive\Desktop\Phantom_Link\docs\HANDOFF_PHANTOM_LINK.md`. We are starting the agentic home server / NAS project (working name Semblance). Do not start any skills automatically; wait for me to type each slash command, beginning with `/setup-matt-pocock-skills`."
