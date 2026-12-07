@@ -40,7 +40,7 @@ Once the link is established, the TX packages plaintext into a framed datagram, 
 <img width="3072" height="3072" alt="Phantom Link v1.0 in the garden" src="docs/evidence/field/the-one.jpg" />
 
 
-### Final v1.0 close up: Airtight UI/UX Snappy & Lightweight
+### Final v1.0 close up: Airtight UI/UX: Snappy & Lightweight
 <img width="3072" height="3072" alt="Phantom Link v1.0 received message marquee" src="docs/evidence/field/bobby-up-close.jpg" />
 
 
