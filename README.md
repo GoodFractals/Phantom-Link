@@ -40,27 +40,27 @@ Once the link is established, the TX packages plaintext into a framed datagram, 
 <img width="3072" height="3072" alt="Phantom Link v1.0 in the garden" src="docs/evidence/field/the-one.jpg" />
 
 
-### Final v1.0 close up: the received message marquee and linked status HUD on the shipped firmware.
+### Final v1.0 close up: Airtight UI/UX Snappy & Lightweight
 <img width="3072" height="3072" alt="Phantom Link v1.0 received message marquee" src="docs/evidence/field/bobby-up-close.jpg" />
 
 
-### Final UI/UX before wire cleanup: both boards on Sony PSP-1000 joysticks, showing the pixel-perfect T9 menu.
+### Final UI/UX before wire cleanup: both boards on Sony PSP-1000 Joysticks, Showing the Pixel-Perfect T9 Menu.
 <img width="3072" height="3072" alt="final uiux" src="https://github.com/user-attachments/assets/340d38be-0b25-482c-be63-6c836b011fa2" />
 
 
-### Untethered: two Pico 2 W rigs on 2000mah Power Banks, no PC. ESP32 Watches as a Passive Observer.
+### Untethered: Two Pico 2 W rigs on 2000mah Power Banks, no PC. ESP32 Watches as a Passive Observer.
 <img width="1828" height="1828" alt="IMG_20261130_132820000_HDR" src="https://github.com/user-attachments/assets/55cb98d5-1405-4067-a042-a7bbbb7e1cf5" />
 
 
-### 2.5 second startup screen mockup 128x64 [beta] using Lopaka
+### 2.5 Second Startup Screen Mockup 128x64 [beta] Using Lopaka
 <img width="1919" height="1079" alt="Screenshot 2026-11-03 105327" src="https://github.com/user-attachments/assets/71efdb70-433e-48aa-a295-f887d4b67758" />
 
 
-### 1:1 Pixel Representation achieved using a 1024-byte buffer [Final Beta]
+### 1:1 Pixel Representation Achieved Using a 1024-Byte Buffer [Final Beta]
 <img width="3072" height="3072" alt="IMG_20261103_192202006_HDR" src="https://github.com/user-attachments/assets/6170b1bc-dd5d-44b3-99db-df62017fa892" />
 
 
-### Custom variable-width font mapping for embedded OLEDs. Moving beyond standard ASCII blocks for a 1:1 pixel-perfect UI 512x8
+### Custom Variable-Width Font Mapping for Embedded OLEDs: Moving Beyond Standard ASCII Blocks for a 1:1 Pixel-Perfect UI 512x8
 <img width="1919" height="1079" alt="Screenshot 2026-11-13 183953" src="https://github.com/user-attachments/assets/e14f2639-0afc-4156-8ec6-10a791d84336" />
 
 
