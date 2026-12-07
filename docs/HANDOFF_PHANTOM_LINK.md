@@ -57,6 +57,15 @@ The user explicitly wants this exact sequence, in order. Do not reorder or subst
 4. `/implement` — implement the work from the spec/tickets. It calls `tdd` at pre-agreed seams, runs typechecking and single test files regularly and the full suite once at the end, then calls `code-review`, then commits to the current branch.
 5. `/code-review` — two-axis review of `git diff <fixed-point>...HEAD`: Standards (documented repo standards plus the Fowler smell baseline) and Spec (faithfulness to the originating spec). Runs in two parallel sub-agents with fresh contexts; reports axes separately.
 
-Skills 1 to 4 have `disable-model-invocation: true`, so they are **user-invoked slash commands**; I cannot auto-trigger them. `code-review` is model-invocable but can also be run explicitly. All five are installed globally under `C:\Users\Windows 10\.config\opencode\skills\`.
+All five engineering skills **and** `setup-matt-pocock-skills` have `disable-model-invocation: true`, so they are **user-invoked slash commands**; I cannot auto-trigger them. `code-review` is also model-invocable, but here it should be run as the explicit step 5. All are installed globally under `C:\Users\Windows 10\.config\opencode\skills\`.
 
-**Fresh-session opener:** "Read `docs/HANDOFF_PHANTOM_LINK.md`. We are starting the agentic home server / NAS project (working name Semblance). Run `/setup-matt-pocock-skills` first, then follow the exact 5-step Matt Pocock workflow: grill-with-docs, to-spec, to-tickets, implement, code-review."
+**The opener is a briefing, not a trigger.** Typing it does not start any skill. After I've read the handoff, the user types each command in order:
+
+1. `/setup-matt-pocock-skills` (once, before anything else; prompt-driven, expects the user's answers)
+2. `/grill-with-docs`
+3. `/to-spec`
+4. `/to-tickets`
+5. `/implement`
+6. `/code-review`
+
+**Fresh-session opener:** "Read `docs/HANDOFF_PHANTOM_LINK.md`. We are starting the agentic home server / NAS project (working name Semblance). Do not start any skills automatically; wait for me to type each slash command, beginning with `/setup-matt-pocock-skills`."
